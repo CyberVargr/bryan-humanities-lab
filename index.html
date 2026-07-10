@@ -332,7 +332,7 @@
   .review-heading{ margin:2.2rem 0 .8rem; font-size:1.25rem; }
 
   /* ---------- Final reveal ---------- */
-  .reveal-grid{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,6fr); gap:1.6rem; align-items:start; margin-bottom:2.2rem; }
+  .reveal-grid{ display:grid; grid-template-columns:minmax(0,8fr) minmax(0,5fr); gap:1.8rem; align-items:start; margin-bottom:2.2rem; }
   @media (max-width:860px){ .reveal-grid{ grid-template-columns:1fr; } }
   .art-frame{
     position:relative; aspect-ratio:3/4; border-radius:var(--radius-lg); overflow:hidden;
@@ -399,6 +399,16 @@
   .portrait-why{ margin-top:1.4rem; }
   .portrait-why .evidence-list li{ border-left-color:rgba(87,217,224,0.45); }
   .veiled{ display:none; }
+  .art-curtain{
+    position:absolute; inset:0; z-index:3; pointer-events:none; opacity:1;
+    background:radial-gradient(ellipse 90px 420px at 50% 45%, rgba(24,24,34,0.25), rgba(5,5,9,0.97) 70%);
+    transition:opacity .7s ease, background .7s ease;
+  }
+  .art-curtain.phase2{ background:radial-gradient(circle 150px at var(--cx,52%) var(--cy,55%), rgba(24,24,34,0.06), rgba(5,5,9,0.9) 75%); }
+  .art-curtain.phase3{ opacity:0; }
+  .art-curtain[hidden]{ display:none; }
+  .art-svg-host svg{ animation:artIn .9s ease; }
+  @keyframes artIn{ from{ opacity:0; transform:scale(1.03); } to{ opacity:1; transform:scale(1); } }
   .reveal-prompts{ margin-bottom:1.3rem; padding-bottom:1.2rem; border-bottom:1px solid var(--panel-border); }
   .reveal-prompts h4{ margin:0 0 .4rem; font-size:.76rem; text-transform:uppercase; letter-spacing:.1em; color:var(--amber); }
   .reveal-prompts p{ color:var(--text-0); font-size:1.05rem; line-height:1.6; margin:0 0 .9rem; font-style:italic; }
@@ -897,6 +907,7 @@
               </div>
               <img id="artImage" alt="Generated character portrait" hidden />
               <div id="artSvgHost" class="art-svg-host" hidden></div>
+              <div class="art-curtain" id="artCurtain" hidden></div>
               <div class="art-error-banner" id="artErrorBanner" hidden>The portrait studio didn't answer — showing the studio sketch instead.</div>
             </div>
             <div class="art-actions">
@@ -1091,6 +1102,8 @@
     },
     compositionBiases: {},
     scoringBiases: {},
+    poseBiases: {},
+    envBiases: {},
     readingVocabulary: []
   };
   var LENS_CONFIG = {
@@ -1104,6 +1117,8 @@
         tension: "Tension: hold both halves in one pose. Which side of the body gets each?"
       },
       compositionBiases: { motionEcho: 1, staging: 1, actionLine: 1, inBetween: 1 },
+      poseBiases: { inbetween: 0.3, midReaction: 0.2, poised: 0.15 },
+      envBiases: { stage: 0.15, corridor: 0.15 },
       scoringBiases: { visual: 1.15, depth: 1, personal: 1 },
       readingVocabulary: ["a pose held one beat too long","an in-between frame, caught between key poses","anticipation before the turn","staging that hides half the answer","a silhouette that reads at a glance"]
     },
@@ -1117,6 +1132,8 @@
         tension: "Tension: let the poem hold both truths in one metaphor."
       },
       compositionBiases: { negativeSpace: 1 },
+      poseBiases: { still: 0.25, withholding: 0.2, observing: 0.15 },
+      envBiases: { framedVoid: 0.18, openHorizon: 0.15 },
       scoringBiases: { visual: 1, depth: 1.1, personal: 1.1 },
       readingVocabulary: ["an image doing the work of a sentence","white space that speaks","a metaphor wearing a body"]
     },
@@ -1130,6 +1147,8 @@
         tension: "Tension: whose account would disagree, and why?"
       },
       compositionBiases: { echoes: 1 },
+      poseBiases: { carryingWeight: 0.25, turningAway: 0.2 },
+      envBiases: { memoryField: 0.25 },
       scoringBiases: { visual: 1, depth: 1.15, personal: 1 },
       readingVocabulary: ["a figure standing in its own aftermath","evidence wearing clothes","the moment before the record was written"]
     },
@@ -1143,6 +1162,8 @@
         tension: "Tension: state both sides as premises. What follows?"
       },
       compositionBiases: { splitLight: 1 },
+      poseBiases: { observing: 0.25, confrontational: 0.15 },
+      envBiases: { splitChamber: 0.2, framedVoid: 0.15 },
       scoringBiases: { visual: 1, depth: 1.2, personal: 1 },
       readingVocabulary: ["a question standing upright","two premises sharing one body","doubt given posture"]
     }
@@ -2504,10 +2525,101 @@
         fields: F.tensions[0] ? F.tensions[0].supportingAnswerIds : []
       });
     }
+    /* ---- pose system: derived from the whole profile + lens, never one answer ---- */
+    var POSE_PARAMS = {
+      inbetween:       { lean: 16, hip: -14, armL: "down",  armR: "caught", foot: "asym",   turn: 6,   tilt: 2 },
+      protective:      { lean: 2,  hip: 0,   armL: "guard", armR: "guard",  foot: "normal", turn: 0,   tilt: 3,  hunch: 1 },
+      confrontational: { lean: 6,  hip: 0,   armL: "down",  armR: "down",   foot: "wide",   turn: 0,   tilt: -2, upright: 1 },
+      observing:       { lean: -4, hip: 4,   armL: "down",  armR: "raise",  foot: "normal", turn: 10,  tilt: 2 },
+      carryingWeight:  { lean: 4,  hip: -4,  armL: "hold",  armR: "hold",   foot: "wide",   turn: 0,   tilt: 6,  hunch: 1 },
+      reaching:        { lean: 12, hip: -6,  armL: "down",  armR: "reach",  foot: "asym",   turn: 4,   tilt: -3 },
+      withholding:     { lean: -6, hip: 6,   armL: "back",  armR: "guard",  foot: "away",   turn: -8,  tilt: 4,  hunch: 1 },
+      turningAway:     { lean: -8, hip: 8,   armL: "back",  armR: "down",   foot: "away",   turn: -14, tilt: 2 },
+      poised:          { lean: 8,  hip: -2,  armL: "down",  armR: "lift",   foot: "poised", turn: 2,   tilt: -1 },
+      midReaction:     { lean: 10, hip: -8,  armL: "guard", armR: "raise",  foot: "asym",   turn: 8,   tilt: -2 },
+      still:           { lean: 0,  hip: 0,   armL: "down",  armR: "down",   foot: "normal", turn: 0,   tilt: 0 }
+    };
+    function dv(k){ return lensProfile.dims[k].value; }
+    var poseScores = {
+      inbetween: dv("movement") * 0.6 + dv("hesitation") * 0.8 + dv("contradiction") * 0.4,
+      protective: dv("emotionalWarmth") * 0.7 + dv("vulnerability") * 0.5 + dv("constraint") * 0.2,
+      confrontational: dv("agency") * 0.7 + dv("certainty") * 0.5 + dv("outwardAttention") * 0.4 - dv("hesitation") * 0.4,
+      observing: dv("outwardAttention") * 0.7 + dv("stillness") * 0.5 + dv("curiosity") * 0.4 - dv("movement") * 0.2,
+      carryingWeight: dv("constraint") * 0.8 + dv("emotionalDistance") * 0.2 + (F.sensory.weight >= 2 ? 0.3 : 0),
+      reaching: dv("futureOrientation") * 0.7 + dv("movement") * 0.5 + dv("agency") * 0.3 - dv("hesitation") * 0.3,
+      withholding: dv("constraint") * 0.5 + dv("inwardAttention") * 0.6 - dv("outwardAttention") * 0.2,
+      turningAway: dv("emotionalDistance") * 0.7 + dv("pastOrientation") * 0.5 - dv("outwardAttention") * 0.2,
+      poised: dv("stillness") * 0.5 + dv("futureOrientation") * 0.5 + dv("certainty") * 0.3,
+      midReaction: dv("contradiction") * 0.6 + dv("movement") * 0.4 + dv("vulnerability") * 0.3,
+      still: dv("stillness") * 0.8 - dv("movement") * 0.5 + 0.08
+    };
+    var pb = lensProfile.cfg.poseBiases || {};
+    var poseId = "still", best = -99, pk;
+    var POSE_ORDER = ["inbetween","protective","confrontational","observing","carryingWeight","reaching","withholding","turningAway","poised","midReaction","still"];
+    for(var pi = 0; pi < POSE_ORDER.length; pi++){
+      pk = POSE_ORDER[pi];
+      var sc = poseScores[pk] + (pb[pk] || 0);
+      if(sc > best){ best = sc; poseId = pk; }
+    }
+    if(best < 0.25) poseId = "still";
+    if(F.flags.conflictedMotion) poseId = "inbetween";   /* explicit sentence keeps priority */
+    plan.pose = poseId;
+    var PPO = POSE_PARAMS[poseId];
+    plan.poseLean = PPO.lean; plan.poseHip = PPO.hip;
+    plan.armL = PPO.armL; plan.armR = PPO.armR;
+    plan.footMode = PPO.foot; plan.headTurn = PPO.turn; plan.headTiltAdj = PPO.tilt;
+    if(PPO.hunch) plan.hunch = 1;
+    if(PPO.upright && !F.flags.hunched) plan.upright = 1;
+    if(poseId === "inbetween"){ plan.contrapposto = 1; if(cb.inBetween) plan.inBetween = 1; }
+    if(F.flags.planted) plan.footMode = "wide";
+    if(plan.handLift && plan.armR === "down") plan.armR = "lift";
+    if(plan.handCaught) plan.armR = "caught";
+    if(poseId !== "still" && poseId !== "confrontational"){
+      var poseName = { inbetween: "caught between advancing and pulling back", protective: "guarding something close",
+        observing: "half-turned, watching", carryingWeight: "bent under a carried weight", reaching: "reaching past the frame",
+        withholding: "holding itself back", turningAway: "turning away while looking back", poised: "poised the instant before action",
+        midReaction: "caught mid-reaction" }[poseId];
+      if(poseName) M2(pp, "A staged pose — " + poseName, "the pose is read from the whole pattern of answers through the " + (lensProfile.cfg.label || "chosen") + " lens", []);
+    }
+
+    /* ---- environmental grammar: the room answers the profile ---- */
+    var envScores = {
+      compressedRoom: dv("constraint") * 0.8 + dv("vulnerability") * 0.2,
+      openHorizon: dv("openness") * 0.8 + dv("futureOrientation") * 0.3,
+      corridor: dv("futureOrientation") * 0.6 + dv("movement") * 0.4,
+      splitChamber: dv("ambiguity") * 0.6 + dv("contradiction") * 0.5,
+      stage: dv("outwardAttention") * 0.5 + dv("socialOrientation") * 0.5,
+      framedVoid: dv("emotionalDistance") * 0.7 + dv("inwardAttention") * 0.3,
+      memoryField: dv("pastOrientation") * 0.8,
+      threshold: dv("transformation") * 0.6 + dv("openness") * 0.3,
+      museumChamber: 0.2
+    };
+    var eb = lensProfile.cfg.envBiases || {};
+    var envId = "museumChamber", ebest = -99;
+    var ENV_ORDER = ["compressedRoom","openHorizon","corridor","splitChamber","stage","framedVoid","memoryField","threshold","museumChamber"];
+    for(var ei = 0; ei < ENV_ORDER.length; ei++){
+      var ek = ENV_ORDER[ei];
+      var esc = envScores[ek] + (eb[ek] || 0);
+      if(esc > ebest){ ebest = esc; envId = ek; }
+    }
+    plan.env = envId;
+    var ENV_NAMES = { compressedRoom: "a compressed room pressing inward", openHorizon: "an open horizon behind the figure",
+      corridor: "a corridor pulling toward what comes next", splitChamber: "a chamber lit from two disagreeing directions",
+      stage: "a stage with the audience implied", framedVoid: "a void holding a single inner frame",
+      memoryField: "a field of receding earlier frames", threshold: "a lit threshold waiting behind the figure",
+      museumChamber: "a quiet museum chamber" };
+    if(envId !== "museumChamber") M2(pp, "The setting: " + ENV_NAMES[envId], "the environment answers the balance of your answers, not any single one", []);
+
+    /* controlled complexity by answer depth: layers, not clutter */
+    plan.depthLevel = F.depth.score + (F.sensoryTotal >= 8 ? 1 : 0);
+    plan.foreground = plan.depthLevel >= 2 ? 1 : 0;
+    plan.lightShaft = plan.depthLevel >= 2 ? 1 : 0;
+
     pp.profile = profile;
     pp.lensProfile = lensProfile;
     return pp;
   }
+  function M2(pp, trait, because, fields){ pp.maps.push({ trait: trait, because: because, fields: fields || [] }); }
 
   /* ---- curator reading: interpretation voiced through the lens ---- */
   function dimLabel(k){ return k.replace(/([A-Z])/g, " $1").toLowerCase(); }
@@ -3083,6 +3195,54 @@
         }
       }
     }
+    /* environmental grammar: background stage chosen by the interpretive profile */
+    var envCol = mixHex(accent, wall, 0.4);
+    switch(plan.env){
+      case "compressedRoom":
+        s.push('<rect x="0" y="0" width="86" height="800" fill="#000" opacity="0.32"/>');
+        s.push('<rect x="514" y="0" width="86" height="800" fill="#000" opacity="0.32"/>');
+        s.push('<path d="M 0 132 H 600" stroke="#000" stroke-width="26" opacity="0.25"/>');
+        break;
+      case "openHorizon":
+        s.push('<rect y="0" width="600" height="240" fill="' + spot + '" opacity="0.05"/>');
+        s.push('<path d="M 0 452 H 600" stroke="rgba(255,255,255,0.09)" stroke-width="2"/>');
+        break;
+      case "corridor":
+        s.push('<path d="M 40 60 L 236 400 M 560 60 L 364 400 M 20 760 L 226 470 M 580 760 L 374 470" stroke="' + envCol + '" stroke-width="2" opacity="0.18"/>');
+        s.push('<rect x="262" y="330" width="76" height="130" fill="' + spot + '" opacity="0.07"/>');
+        break;
+      case "splitChamber":
+        s.push('<rect x="300" y="0" width="300" height="650" fill="#000" opacity="0.16"/>');
+        s.push('<path d="M 300 40 V 650" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>');
+        break;
+      case "stage":
+        s.push('<path d="M 60 650 L 20 800 M 180 650 L 160 800 M 300 650 V 800 M 420 650 L 440 800 M 540 650 L 580 800" stroke="rgba(0,0,0,0.28)" stroke-width="3"/>');
+        s.push('<path d="M 0 0 Q 90 90 40 190 L 0 190 Z" fill="#000" opacity="0.4"/>');
+        s.push('<path d="M 600 0 Q 510 90 560 190 L 600 190 Z" fill="#000" opacity="0.4"/>');
+        s.push('<ellipse cx="300" cy="760" rx="260" ry="26" fill="' + spot + '" opacity="0.08"/>');
+        break;
+      case "framedVoid":
+        s.push('<rect width="600" height="800" fill="#000" opacity="0.34"/>');
+        s.push('<rect x="120" y="120" width="360" height="520" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.3"/>');
+        break;
+      case "memoryField":
+        s.push('<rect x="90" y="150" width="420" height="470" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.22"/>');
+        s.push('<rect x="130" y="185" width="340" height="410" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.14"/>');
+        s.push('<rect x="166" y="216" width="268" height="356" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.08"/>');
+        break;
+      case "threshold":
+        s.push('<rect x="356" y="240" width="120" height="410" fill="' + spot + '" opacity="0.10"/>');
+        s.push('<rect x="356" y="240" width="120" height="410" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>');
+        s.push('<path d="M 416 240 V 650" stroke="rgba(255,255,255,0.05)" stroke-width="1.5"/>');
+        break;
+      default:
+        s.push('<path d="M 150 640 H 450" stroke="rgba(255,255,255,0.06)" stroke-width="3"/>');
+    }
+    if(plan.lightShaft){
+      var shaftFromLeft = spotCx <= 300;
+      var sx1 = shaftFromLeft ? -20 : 620, sx2 = shaftFromLeft ? 170 : 430;
+      s.push('<polygon points="' + sx1 + ',30 ' + sx2 + ',30 ' + (330 + plan.figureDx) + ',470 ' + (250 + plan.figureDx) + ',500" fill="' + spot + '" opacity="0.05"/>');
+    }
     if(d.lens === "poetry"){ for(var pl = 0; pl < 3; pl++) s.push('<rect x="58" y="' + (116 + pl * 30) + '" width="' + (200 - pl * 42) + '" height="3" rx="1.5" fill="rgba(255,255,255,0.10)"/>'); }
     if(d.lens === "emotion") s.push('<circle cx="300" cy="480" r="272" fill="none" stroke="' + accent + '" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="4 12"/>');
     if(d.lens === "character") s.push('<rect x="176" y="752" width="248" height="26" rx="7" fill="' + shadeHex(wall, -0.5) + '"/>');
@@ -3103,11 +3263,11 @@
     var lightFromLeft = spotCx <= 300;
     var shadeSide = lightFromLeft ? 1 : -1;
     var turn = plan.gazeX;
-    var leanF = plan.contrapposto ? (plan.inBetween ? 16 : 12) : 0;
-    var hipBk = plan.contrapposto ? (plan.inBetween ? -14 : -10) : 0;
+    var leanF = (typeof plan.poseLean === "number") ? plan.poseLean : (plan.contrapposto ? 12 : 0);
+    var hipBk = (typeof plan.poseHip === "number") ? plan.poseHip : (plan.contrapposto ? -10 : 0);
     var headR = VISUAL_THEME.proportion.headR + eyeEmph * 2 + (focusFace ? 4 : 0);
     var headCy = (hunched ? 224 : 210) + (plan.headFwd ? 8 : 0);
-    var headCx = cx + turn * 7 + (plan.headFwd ? 12 : 0) + Math.round(leanF * 0.7);
+    var headCx = cx + turn * 7 + (plan.headTurn || 0) + (plan.headFwd ? 12 : 0) + Math.round(leanF * 0.7);
     var shoulderY = hunched ? 318 : 304;
     var asymLift = plan.browAsym ? 10 : 0;
     var shoulderHalf = Math.round(VISUAL_THEME.proportion.shoulderHalf * massW * (plan.shyIn ? 0.93 : 1));
@@ -3122,12 +3282,15 @@
     var footDx = plan.feetPlanted ? 80 : 48;
     var legW = Math.round(42 * massW);
     var footLen = bigFeet ? 52 : 40;
-    var lFx = cx - footDx, rFx = cx + footDx, lFy = 696, rFy = 696, rLen = footLen;
-    if(plan.contrapposto){ lFx -= 10; lFy = 702; rFx -= 18; rFy = 684; rLen = footLen - 7; }
+    var lFx = cx - footDx, rFx = cx + footDx, lFy = 696, rFy = 696, rLen = footLen, lLen = footLen, footRy = 13;
+    if(plan.footMode === "asym" || (plan.contrapposto && !plan.footMode)){ lFx -= 10; lFy = 702; rFx -= 18; rFy = 684; rLen = footLen - 7; }
+    else if(plan.footMode === "wide"){ lFx = cx - footDx - 14; rFx = cx + footDx + 14; }
+    else if(plan.footMode === "away"){ lFx += 16; rFx += 16; }
+    else if(plan.footMode === "poised"){ footRy = 10; lFy = 692; rFy = 692; lLen = footLen - 6; rLen = footLen - 6; }
     s.push('<path d="M ' + (cx - 54 + hipBk) + ' ' + (hipY - 20) + ' L ' + lFx + ' ' + lFy + '" stroke="' + shadeHex(base, -0.3) + '" stroke-width="' + legW + '" stroke-linecap="round"/>');
     s.push('<path d="M ' + (cx + 54 + hipBk) + ' ' + (hipY - 20) + ' L ' + rFx + ' ' + rFy + '" stroke="' + shadeHex(base, -0.3) + '" stroke-width="' + legW + '" stroke-linecap="round"/>');
-    s.push('<ellipse cx="' + (lFx - Math.round(footLen * 0.3)) + '" cy="' + (lFy + 12) + '" rx="' + footLen + '" ry="13" fill="#17141d" stroke="rgba(0,0,0,0.5)" stroke-width="2"/>');
-    s.push('<ellipse cx="' + (rFx + Math.round(rLen * 0.3)) + '" cy="' + (rFy + 12) + '" rx="' + rLen + '" ry="13" fill="#17141d" stroke="rgba(0,0,0,0.5)" stroke-width="2"/>');
+    s.push('<ellipse cx="' + (lFx - Math.round(lLen * 0.3)) + '" cy="' + (lFy + 12) + '" rx="' + lLen + '" ry="' + footRy + '" fill="#17141d" stroke="rgba(0,0,0,0.5)" stroke-width="2"/>');
+    s.push('<ellipse cx="' + (rFx + Math.round(rLen * 0.3)) + '" cy="' + (rFy + 12) + '" rx="' + rLen + '" ry="' + footRy + '" fill="#17141d" stroke="rgba(0,0,0,0.5)" stroke-width="2"/>');
     if(plan.feetPlanted) s.push('<path d="M ' + (cx - footDx - footLen - 26) + ' 726 H ' + (cx + footDx + footLen + 26) + '" stroke="rgba(255,255,255,0.10)" stroke-width="3" stroke-linecap="round"/>');
 
     /* monumental torso garment */
@@ -3159,17 +3322,26 @@
     }
 
     /* arms: sculpted tapered limbs, sleeve outline behind fill */
-    var armW = Math.round(34 * massW);
+    var armW = Math.round(VISUAL_THEME.proportion.armW * massW);
     var armHug = (hunched || plan.shyIn) ? 8 : 26;
-    var lWx = cx - (bellyHalf + armHug), lWy = hunched ? 556 : 536;
-    var rWx = cx + (bellyHalf + armHug), rWy = hunched ? 556 : 536;
-    if(plan.handLift){ rWx = cx + 98; rWy = 416; }
-    else if(plan.handCaught){ rWx = cx + bellyHalf + 20; rWy = 470; }
-    var lArm = 'M ' + (cx - shoulderHalf + 14 + leanF) + ' ' + (lShY + 40) + ' Q ' + (cx - bellyHalf - 34) + ' 440 ' + lWx + ' ' + (lWy - 12);
-    var rArm;
-    if(plan.handLift) rArm = 'M ' + (cx + shoulderHalf - 14 + leanF) + ' ' + (rShY + 40) + ' Q ' + (cx + bellyHalf + 44) + ' 480 ' + rWx + ' ' + (rWy + 16);
-    else if(plan.handCaught) rArm = 'M ' + (cx + shoulderHalf - 14 + leanF) + ' ' + (rShY + 40) + ' Q ' + (cx + bellyHalf + 46) + ' 502 ' + rWx + ' ' + (rWy + 14);
-    else rArm = 'M ' + (cx + shoulderHalf - 14 + leanF) + ' ' + (rShY + 40) + ' Q ' + (cx + bellyHalf + 34) + ' 440 ' + rWx + ' ' + (rWy - 12);
+    function armTarget(side, mode){
+      switch(mode){
+        case "caught": return { x: cx + side * (bellyHalf + 20), y: 470, bx: cx + side * (bellyHalf + 46), by: 502, dy: 14 };
+        case "lift":   return { x: cx + side * 98, y: 416, bx: cx + side * (bellyHalf + 44), by: 480, dy: 16 };
+        case "reach":  return { x: cx + side * 158, y: 330, bx: cx + side * (bellyHalf + 56), by: 420, dy: 10 };
+        case "raise":  return { x: cx + side * 84, y: 306, bx: cx + side * (bellyHalf + 40), by: 420, dy: 12 };
+        case "guard":  return { x: cx + side * 26, y: 438, bx: cx + side * (bellyHalf + 30), by: 500, dy: 12 };
+        case "hold":   return { x: cx + side * 64, y: 585, bx: cx + side * (bellyHalf + 52), by: 470, dy: -12 };
+        case "back":   return { x: cx + side * (bellyHalf - 24), y: 566, bx: cx + side * (bellyHalf + 12), by: 470, dy: -12 };
+        default:       return { x: cx + side * (bellyHalf + armHug), y: hunched ? 556 : 536, bx: cx + side * (bellyHalf + 34), by: 440, dy: -12 };
+      }
+    }
+    var armLMode = plan.armL || "down";
+    var armRMode = plan.handCaught ? "caught" : (plan.handLift ? "lift" : (plan.armR || "down"));
+    var Lt = armTarget(-1, armLMode), Rt = armTarget(1, armRMode);
+    var lWx = Lt.x, lWy = Lt.y, rWx = Rt.x, rWy = Rt.y;
+    var lArm = 'M ' + (cx - shoulderHalf + 14 + leanF) + ' ' + (lShY + 40) + ' Q ' + Lt.bx + ' ' + Lt.by + ' ' + lWx + ' ' + (lWy + Lt.dy);
+    var rArm = 'M ' + (cx + shoulderHalf - 14 + leanF) + ' ' + (rShY + 40) + ' Q ' + Rt.bx + ' ' + Rt.by + ' ' + rWx + ' ' + (rWy + Rt.dy);
     s.push('<path d="' + lArm + '" stroke="' + garLine + '" stroke-width="' + (armW + 5) + '" fill="none" stroke-linecap="round"/>');
     s.push('<path d="' + lArm + '" stroke="url(#rvlBody)" stroke-width="' + armW + '" fill="none" stroke-linecap="round"/>');
     s.push('<path d="' + rArm + '" stroke="' + garLine + '" stroke-width="' + (armW + 5) + '" fill="none" stroke-linecap="round"/>');
@@ -3203,7 +3375,7 @@
       s.push('<circle cx="' + headCx + '" cy="' + headCy + '" r="' + (headR + 24) + '" fill="none" stroke="' + spot + '" stroke-opacity="0.3" stroke-width="3"/>');
       s.push('<circle cx="' + headCx + '" cy="' + headCy + '" r="' + (headR + 33) + '" fill="none" stroke="' + spot + '" stroke-opacity="0.14" stroke-width="2"/>');
     }
-    var headTilt = hunched ? 8 : (plan.upright ? 0 : 2);
+    var headTilt = (hunched ? 8 : (plan.upright ? 0 : 2)) + (plan.headTiltAdj || 0);
     s.push('<g transform="rotate(' + (turn < 0 ? -headTilt : headTilt) + ' ' + headCx + ' ' + headCy + ')">');
     s.push('<ellipse cx="' + headCx + '" cy="' + headCy + '" rx="' + Math.round(headR * 0.88) + '" ry="' + headR + '" fill="url(#rvlHead)" stroke="' + skinLine + '" stroke-width="2.5"/>');
     s.push('<path d="M ' + (headCx - Math.round(headR * 0.86)) + ' ' + (headCy - Math.round(headR * 0.16))
@@ -3258,10 +3430,17 @@
       s.push('<path d="M ' + (cx - 50) + ' ' + (lShY + 8) + ' Q ' + cx + ' ' + (medY - medR - 10) + ' ' + (cx + 50) + ' ' + (rShY + 8) + '" stroke="' + shadeHex(base, -0.62) + '" stroke-width="2.5" fill="none" opacity="0.8"/>');
       if(plan.chest.gold) s.push('<circle cx="' + cx + '" cy="' + medY + '" r="' + (medR + 9) + '" fill="none" stroke="' + medGlow + '" stroke-opacity="0.18" stroke-width="6"/>');
       if(plan.mouthHeld) s.push('<path d="M ' + headCx + ' ' + (headCy + headR + 18) + ' L ' + cx + ' ' + (medY - medR - 4) + '" stroke="' + mouthCol + '" stroke-width="2" opacity="0.16" stroke-dasharray="3 6"/>');
-      s.push('<circle cx="' + cx + '" cy="' + medY + '" r="' + (medR + 3) + '" fill="' + shadeHex(base, -0.5) + '" stroke="' + shadeHex(base, -0.68) + '" stroke-width="2"/>');
-      s.push('<circle cx="' + cx + '" cy="' + medY + '" r="' + medR + '" fill="' + medFace + '"/>');
-      if(plan.innerLayer) s.push('<circle cx="' + cx + '" cy="' + medY + '" r="' + (medR - 7) + '" fill="' + spot + '" opacity="0.20"/>');
-      if(plan.chest.type === "lock"){
+      if(plan.innerLayer){
+        /* chest aperture: a seam of hidden light instead of a pasted badge */
+        s.push('<path d="M ' + cx + ' ' + (medY - medR - 2) + ' V ' + (medY + medR + 2) + '" stroke="' + medGlow + '" stroke-width="10" opacity="0.12" stroke-linecap="round"/>');
+        s.push('<path d="M ' + cx + ' ' + (medY - medR + 4) + ' V ' + (medY + medR - 4) + '" stroke="' + medGlow + '" stroke-width="3.5" opacity="0.55" stroke-linecap="round"/>');
+      } else {
+        s.push('<circle cx="' + cx + '" cy="' + medY + '" r="' + (medR + 3) + '" fill="' + shadeHex(base, -0.5) + '" stroke="' + shadeHex(base, -0.68) + '" stroke-width="2"/>');
+        s.push('<circle cx="' + cx + '" cy="' + medY + '" r="' + medR + '" fill="' + medFace + '"/>');
+      }
+      if(plan.innerLayer){
+        /* aperture carries the meaning; engraved symbol omitted */
+      } else if(plan.chest.type === "lock"){
         s.push('<circle cx="' + cx + '" cy="' + (medY - 4) + '" r="5.5" fill="none" stroke="' + medGlow + '" stroke-width="2.5" opacity="0.85"/>');
         s.push('<path d="M ' + cx + ' ' + (medY + 1) + ' V ' + (medY + 12) + '" stroke="' + medGlow + '" stroke-width="3" stroke-linecap="round" opacity="0.85"/>');
       } else if(plan.chest.type === "eye"){
@@ -3315,6 +3494,10 @@
     }
     s.push('</g>');
     if(plan.actionLine) s.push('<path d="M ' + (300 + plan.figureDx - 140) + ' 706 L ' + (300 + plan.figureDx + 96) + ' 168" stroke="' + accent + '" stroke-width="3" opacity="0.09" stroke-linecap="round"/>');
+    if(plan.foreground){
+      if(spotCx <= 300) s.push('<path d="M 620 800 L 620 630 Q 470 668 360 800 Z" fill="#000" opacity="0.30" filter="url(#rvlBlur)"/>');
+      else s.push('<path d="M -20 800 L -20 630 Q 130 668 240 800 Z" fill="#000" opacity="0.30" filter="url(#rvlBlur)"/>');
+    }
     if(plan.signature){
       s.push('<circle cx="52" cy="754" r="11" fill="#0d0d15" opacity="0.7"/>');
       s.push('<path d="M 56 744 l 3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1 Z" fill="' + accent + '" opacity="0.55"/>');
@@ -3366,6 +3549,23 @@
     document.getElementById("reinterpretBtn").hidden = true;
     setArtState("placeholder");
   }
+  var curtainTimers = [];
+  function playCurtain(){
+    /* cinematic three-phase resolve: narrow light -> one detail -> full tableau */
+    var c = document.getElementById("artCurtain");
+    if(!c) return;
+    curtainTimers.forEach(function(t){ clearTimeout(t); });
+    curtainTimers = [];
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ c.hidden = true; return; }
+    var plan = lastPlan ? lastPlan.plan : null;
+    c.style.setProperty("--cx", plan && plan.qIn ? "50%" : "72%");
+    c.style.setProperty("--cy", plan && plan.qIn ? "54%" : "56%");
+    c.hidden = false;
+    c.className = "art-curtain";
+    curtainTimers.push(setTimeout(function(){ c.className = "art-curtain phase2"; }, 700));
+    curtainTimers.push(setTimeout(function(){ c.className = "art-curtain phase2 phase3"; }, 1500));
+    curtainTimers.push(setTimeout(function(){ c.hidden = true; }, 2300));
+  }
   function generateArtwork(){
     if(artBusy) return;
     artBusy = true;
@@ -3386,6 +3586,7 @@
       document.getElementById("artSvgHost").innerHTML = buildFallbackSvg(lastData);
       setArtState("svg");
       document.getElementById("artErrorBanner").hidden = !withError;
+      playCurtain();
       finish();
     }
     if(!ART_ENDPOINT){
@@ -3402,7 +3603,7 @@
     }).then(function(j){
       if(!j || typeof j.imageUrl !== "string" || !j.imageUrl) throw new Error("missing imageUrl");
       var img = document.getElementById("artImage");
-      img.onload = function(){ setArtState("image"); finish(); };
+      img.onload = function(){ setArtState("image"); playCurtain(); finish(); };
       img.onerror = function(){ showFallback(true); };
       img.src = j.imageUrl;
     }).catch(function(){ showFallback(true); });
@@ -3574,17 +3775,76 @@
     }, 350);
   }
 
-  /* ---------------- Teacher mode ---------------- */
-  function toggleTeacherMode(){
-    teacherModeActive = !teacherModeActive;
+  /* ---------------- Teacher mode PIN gate ----------------
+     TRANSPARENCY NOTE: this is an accidental-access barrier, not real security.
+     The app is a static single file (GitHub Pages / file://); anyone can read the
+     source or localStorage. The PIN only prevents a student casually opening
+     Teacher Mode during class. Only a salted hash is stored here (default PIN
+     is provided to the teacher separately, never rendered in the UI). */
+  var TEACHER_PIN_SALT = "bryan-lab-salt";
+  var TEACHER_PIN_HASH = 2949082364;
+  var TEACHER_UNLOCK_MS = 15 * 60 * 1000;   /* auto-lock after 15 min inactivity */
+  var TEACHER_FAIL_DELAY_MS = 30 * 1000;    /* 3 failed attempts -> 30 s delay */
+  var teacherUnlocked = false;
+  var teacherLastActivity = 0;
+  var teacherFailCount = 0;
+  var teacherLockUntil = 0;
+  try{
+    if(sessionStorage.getItem("bryanTeacherUnlock") === "1"){ teacherUnlocked = true; teacherLastActivity = Date.now(); }
+  }catch(e){}
+  function teacherTouch(){ if(teacherUnlocked) teacherLastActivity = Date.now(); }
+  function teacherLock(){
+    teacherUnlocked = false;
+    try{ sessionStorage.removeItem("bryanTeacherUnlock"); }catch(e){}
+    if(teacherModeActive) setTeacherMode(false);
+  }
+  function teacherAutoLockCheck(nowMs){
+    if(teacherUnlocked && (nowMs - teacherLastActivity) > TEACHER_UNLOCK_MS) teacherLock();
+    return teacherUnlocked;
+  }
+  function requestTeacherUnlock(){
+    var now = Date.now();
+    if(now < teacherLockUntil){
+      showToast("Teacher Mode is paused — try again in " + Math.ceil((teacherLockUntil - now) / 1000) + "s.");
+      return false;
+    }
+    var entered = window.prompt("Teacher PIN (4 digits):");
+    if(entered === null) return false;
+    if(hashString(String(entered).trim() + TEACHER_PIN_SALT) === TEACHER_PIN_HASH){
+      teacherUnlocked = true;
+      teacherFailCount = 0;
+      teacherLastActivity = now;
+      try{ sessionStorage.setItem("bryanTeacherUnlock", "1"); }catch(e){}
+      return true;
+    }
+    teacherFailCount++;
+    if(teacherFailCount >= 3){
+      teacherFailCount = 0;
+      teacherLockUntil = now + TEACHER_FAIL_DELAY_MS;
+      showToast("Three misses — Teacher Mode paused for 30 seconds.");
+    } else {
+      showToast("That PIN didn't match.");
+    }
+    return false;
+  }
+  function setTeacherMode(on){
+    teacherModeActive = on;
     document.body.classList.toggle("teacher-mode", teacherModeActive);
     teacherToggleBtn.setAttribute("aria-pressed", String(teacherModeActive));
     teacherToggleBtn.textContent = teacherModeActive ? "Teacher Mode: ON" : "Teacher Mode";
-    if(teacherModeActive){
-      goToStep(9);
-      renderTeacherSummary();
-    }
+    if(teacherModeActive){ goToStep(9); renderTeacherSummary(); }
     debouncedSave();
+  }
+  function toggleTeacherMode(){
+    if(!teacherModeActive){
+      if(!teacherAutoLockCheck(Date.now()) && !teacherUnlocked){
+        if(!requestTeacherUnlock()) return;
+      }
+      teacherTouch();
+      setTeacherMode(true);
+    } else {
+      setTeacherMode(false);
+    }
   }
 
   /* ---------------- Engine surface (documented interface + QA/debug) ---------------- */
@@ -3601,7 +3861,12 @@
     followUp: evaluateFollowUp,
     plan: function(){ return lastPlan; },
     exportState: currentStateData,
-    revisedFields: sessionRevisedFields
+    revisedFields: sessionRevisedFields,
+    teacher: {
+      isUnlocked: function(){ return teacherUnlocked; },
+      autoLockCheck: teacherAutoLockCheck,
+      simulateInactivity: function(ms){ teacherLastActivity = Date.now() - ms; }
+    }
   };
   window.BRYAN_LEARNING_ENGINE = BRYAN_LEARNING_ENGINE;
 
@@ -3652,6 +3917,9 @@
     document.getElementById("revealNextBtn").addEventListener("click", advanceReveal);
 
     teacherToggleBtn.addEventListener("click", toggleTeacherMode);
+    document.addEventListener("click", teacherTouch);
+    document.addEventListener("input", teacherTouch);
+    setInterval(function(){ teacherAutoLockCheck(Date.now()); }, 60000);
     backBtn.addEventListener("click", goBack);
     nextBtn.addEventListener("click", goNext);
     document.getElementById("heroBeginBtn").addEventListener("click", goNext);
