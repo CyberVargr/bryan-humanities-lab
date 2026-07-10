@@ -398,6 +398,15 @@
   }
   .portrait-why{ margin-top:1.4rem; }
   .portrait-why .evidence-list li{ border-left-color:rgba(87,217,224,0.45); }
+  .veiled{ display:none; }
+  .reveal-prompts{ margin-bottom:1.3rem; padding-bottom:1.2rem; border-bottom:1px solid var(--panel-border); }
+  .reveal-prompts h4{ margin:0 0 .4rem; font-size:.76rem; text-transform:uppercase; letter-spacing:.1em; color:var(--amber); }
+  .reveal-prompts p{ color:var(--text-0); font-size:1.05rem; line-height:1.6; margin:0 0 .9rem; font-style:italic; }
+  .revision-delta{ margin:0 0 .7rem; font-size:.9rem; color:var(--cyan); font-style:italic; line-height:1.55; }
+  .revision-delta[hidden]{ display:none; }
+  .follow-up{ margin:.55rem 0 0; font-size:.87rem; color:var(--cyan); font-style:italic; line-height:1.5; }
+  .follow-up::before{ content:"↳ "; }
+  .progress-whisper{ flex:1; text-align:center; font-size:.82rem; color:var(--text-2); font-style:italic; }
 
   /* ---------- Footer nav ---------- */
   .bottom-nav{
@@ -901,16 +910,21 @@
           </div>
 
           <div class="reveal-reading">
-            <p class="story-kicker">The Card Drawn</p>
-            <h3 class="archetype-title" id="archetypeTitle">—</h3>
-            <div class="tarot-reading" id="tarotReading"></div>
+            <div class="reveal-prompts" id="revealPrompts" hidden>
+              <h4>Look first</h4>
+              <p id="revealPromptText"></p>
+              <button class="btn btn-outline" id="revealNextBtn" type="button">Continue</button>
+            </div>
+            <p class="story-kicker veil-1">The Card Drawn</p>
+            <h3 class="archetype-title veil-1" id="archetypeTitle">—</h3>
+            <div class="tarot-reading veil-1" id="tarotReading"></div>
 
-            <div class="contradiction-block">
+            <div class="contradiction-block veil-1">
               <h4>Central Contradiction</h4>
               <p id="contradictionText"></p>
             </div>
 
-            <div class="judgment-block">
+            <div class="judgment-block veil-1">
               <h4>Creative Judgment</h4>
               <div class="meter">
                 <div class="meter-head"><span>Visual Specificity</span><span id="meterVisualVal">0</span></div>
@@ -929,13 +943,14 @@
               <button class="btn btn-outline" id="reviseBtn" type="button">Revise One Answer</button>
             </div>
 
-            <div class="evidence-block">
+            <div class="evidence-block veil-2">
               <h4>Evidence — what caused what</h4>
               <ul class="evidence-list" id="evidenceList"></ul>
             </div>
 
-            <div class="evidence-block portrait-why">
+            <div class="evidence-block portrait-why veil-2">
               <h4>Why this portrait looks this way</h4>
+              <p class="revision-delta" id="revisionDelta" hidden></p>
               <ul class="evidence-list" id="portraitWhyList"></ul>
             </div>
           </div>
@@ -970,6 +985,7 @@
 
   <footer class="bottom-nav">
     <button id="backBtn" class="btn btn-secondary" type="button">Back</button>
+    <span class="progress-whisper" id="progressWhisper" aria-live="polite"></span>
     <button class="btn btn-ghost js-save" type="button">Save Progress</button>
     <button id="nextBtn" class="btn btn-primary" type="button">Begin Lab</button>
   </footer>
@@ -996,6 +1012,157 @@
   var STUDENT_NAME = "Bryan";
   var SESSION_ENDPOINT = (typeof window.SESSION_ENDPOINT === "string") ? window.SESSION_ENDPOINT : "";
   var SHARE_BASE_URL = "https://cybervargr.github.io/bryan-humanities-lab/";
+
+  /* ============================================================
+     BRYAN LEARNING APP ENGINE — three-layer architecture
+     ------------------------------------------------------------
+     1. BRYAN_LEARNING_ENGINE  — reusable mechanics (state, autosave,
+        semantic analysis, answer quality, follow-ups, revision tracking,
+        import/export, progress, reveal, evidence). Defined throughout
+        this script; exposed as one documented object near init().
+     2. CLASS_PACK             — content that changes per class.
+        The HTML stage sections mirror CLASS_PACK.stages one-to-one;
+        replace both together when building a new class.
+     3. LENS_CONFIG + VISUAL_THEME — interpretive lens system and the
+        generated visual grammar.
+
+     TO CREATE A FUTURE BRYAN APP:
+       1. duplicate this index.html
+       2. replace CLASS_PACK (and its mirrored HTML stage sections)
+       3. choose or define lenses in LENS_CONFIG
+       4. choose or define VISUAL_THEME
+       5. retain BRYAN_LEARNING_ENGINE untouched
+       6. run the standard QA suite (headless harness)
+       7. publish the compiled single index.html
+     ============================================================ */
+  var BRYAN_APP_CREATION_STANDARD = {
+    name: "Bryan App Creation Standard",
+    version: "1.0",
+    principles: [
+      "Answers influence the result cumulatively; no single answer owns a major feature.",
+      "Actual wording matters more than completion.",
+      "The chosen lens shapes the whole learning experience, not just the reveal.",
+      "Major visual features require distributed evidence across answers.",
+      "Feedback is dynamic and responds to what the student writes.",
+      "The final result stays partially unpredictable until the reveal.",
+      "Every generated interpretation remains explainable after the reveal.",
+      "No psychological diagnosis — literary interpretation only.",
+      "Student work stays portable and locally recoverable."
+    ]
+  };
+
+  var CLASS_PACK = {
+    id: "botero-big-feelings",
+    title: "Big Feelings, Big Shapes",
+    coreQuestion: "How do artists exaggerate reality to show what emotions really feel like?",
+    exhibit: "Exaggeration as honesty: volume, weight, and distortion in figurative art",
+    learningGoals: ["symbolism", "emotional honesty vs realism", "visual storytelling", "poetry as compressed image"],
+    stages: [
+      { step: 0, title: "Opening", loop: "Observe" },
+      { step: 1, title: "Choose Your Lens", loop: "Observe" },
+      { step: 2, title: "Story Scene 1", loop: "Observe → Prove" },
+      { step: 3, title: "Shape Lab", loop: "Interpret" },
+      { step: 4, title: "Story Scene 2", loop: "Prove → Interpret" },
+      { step: 5, title: "Anime Bridge", loop: "Interpret → Transfer" },
+      { step: 6, title: "Story Scene 3", loop: "Interpret" },
+      { step: 7, title: "Poetry Forge", loop: "Transfer" },
+      { step: 8, title: "Final Character Card", loop: "Transfer" },
+      { step: 9, title: "The Reveal", loop: "Subtle Feedback" }
+    ],
+    teacherPrompts: [
+      "Have you ever seen art that was wrong on purpose but still felt right?",
+      "What can a person carry that no camera could photograph?",
+      "Is exaggeration a kind of lying, or a kind of honesty?"
+    ],
+    poetryTask: "4–8 lines; image over rhyme; body, weather, movement, silence.",
+    transitions: ["Begin Lab","Next","Enter Shape Lab","Next","Unlock Anime Bridge","Next","Open Poetry Forge","Forge Final Card","Finish the Story"],
+    revealPrompts: ["What do you notice first?", "What part of the portrait feels most like your answers?"],
+    finalReflection: "What did exaggeration help you express that realism could not?"
+  };
+
+  var DEFAULT_LENS = {
+    label: "",
+    signalWeights: {},
+    followUpTypes: {
+      vague: "Prove it: which detail creates that feeling — shape, pose, color, expression, or scale?",
+      descriptive: "Interpret: what does that detail mean — protective, controlling, awkward, or threatening?",
+      interpretive: "Transfer: where else could this idea live — a pose, a scene, a line of poetry?",
+      tension: "Tension: you've written two truths at once. Can both be held in one image?"
+    },
+    compositionBiases: {},
+    scoringBiases: {},
+    readingVocabulary: []
+  };
+  var LENS_CONFIG = {
+    animation: {
+      label: "Animation",
+      signalWeights: { movement: 1.5, hesitation: 1.35, visualSpecificity: 1.4, stillness: 1.2, contradiction: 1.2, sensoryDensity: 1.15 },
+      followUpTypes: {
+        vague: "Prove it: which detail creates that feeling — shape, pose, color, expression, or scale?",
+        descriptive: "Interpret: how would an animator show that without dialogue?",
+        interpretive: "Transfer: what is the frame just before this one — and just after?",
+        tension: "Tension: hold both halves in one pose. Which side of the body gets each?"
+      },
+      compositionBiases: { motionEcho: 1, staging: 1, actionLine: 1, inBetween: 1 },
+      scoringBiases: { visual: 1.15, depth: 1, personal: 1 },
+      readingVocabulary: ["a pose held one beat too long","an in-between frame, caught between key poses","anticipation before the turn","staging that hides half the answer","a silhouette that reads at a glance"]
+    },
+    poetry: {
+      label: "Poetry",
+      signalWeights: { sensoryDensity: 1.4, ambiguity: 1.3, emotionalWarmth: 1.15, inwardAttention: 1.2 },
+      followUpTypes: {
+        vague: "Prove it: trade one vague word for one image.",
+        descriptive: "Interpret: what does that image mean beyond itself?",
+        interpretive: "Transfer: compress it into a single line of poetry.",
+        tension: "Tension: let the poem hold both truths in one metaphor."
+      },
+      compositionBiases: { negativeSpace: 1 },
+      scoringBiases: { visual: 1, depth: 1.1, personal: 1.1 },
+      readingVocabulary: ["an image doing the work of a sentence","white space that speaks","a metaphor wearing a body"]
+    },
+    history: {
+      label: "History",
+      signalWeights: { pastOrientation: 1.4, socialOrientation: 1.3, transformation: 1.2 },
+      followUpTypes: {
+        vague: "Prove it: name one concrete detail a witness would remember.",
+        descriptive: "Interpret: what does this detail say about its time?",
+        interpretive: "Transfer: what changed just before this moment — and just after?",
+        tension: "Tension: whose account would disagree, and why?"
+      },
+      compositionBiases: { echoes: 1 },
+      scoringBiases: { visual: 1, depth: 1.15, personal: 1 },
+      readingVocabulary: ["a figure standing in its own aftermath","evidence wearing clothes","the moment before the record was written"]
+    },
+    philosophy: {
+      label: "Philosophy",
+      signalWeights: { certainty: 1.2, ambiguity: 1.35, contradiction: 1.35, inwardAttention: 1.2 },
+      followUpTypes: {
+        vague: "Prove it: what exactly do you mean by that word?",
+        descriptive: "Interpret: what claim hides inside this description?",
+        interpretive: "Transfer: what would have to be true for the opposite to hold?",
+        tension: "Tension: state both sides as premises. What follows?"
+      },
+      compositionBiases: { splitLight: 1 },
+      scoringBiases: { visual: 1, depth: 1.2, personal: 1 },
+      readingVocabulary: ["a question standing upright","two premises sharing one body","doubt given posture"]
+    }
+  };
+  function lensConf(){
+    return LENS_CONFIG[appState.chosenLens] || DEFAULT_LENS;
+  }
+
+  var VISUAL_THEME = {
+    rendererId: "volumetric-museum-portrait",
+    /* An original generated visual system inspired by exaggerated volume in
+       figurative painting; it does not reproduce any artist's exact style. */
+    proportion: { headR: 43, shoulderHalf: 114, bellyHalf: 152, hipHalf: 118, massBoost: 1.16, armW: 34, legW: 42 },
+    lighting: { coldWall: "#1c2634", warmWall: "#2e2517", dimWall: "#121220", neutralWall: "#1f1f2b",
+                coldSpot: "#a9c2e6", warmSpot: "#ecc27b", neutralSpot: "#cfc4ea", amber: "#e2a95e" },
+    frame: { inset: 14, pressureBase: 30, pressureStep: 4 },
+    texture: { maxLevel: 4, motesBase: 5 },
+    motifVocabulary: ["freedom","movement","question","imagination","memory","future","pressure","control","recognition","judgment","silence","family","belonging","power","fear","beauty"],
+    palette: { skinMix: 0.55, accentMix: 0.4 }
+  };
 
   var FIELD_IDS = [
     "scene1Emotion","scene1Truth","scene1Camera",
@@ -1055,7 +1222,7 @@
     black:"#3a3a44", gray:"#8b8b96", grey:"#8b8b96", white:"#e9e8ef", brown:"#a8785a", silver:"#b9c2cc"
   };
 
-  var NEXT_LABELS = ["Begin Lab","Next","Enter Shape Lab","Next","Unlock Anime Bridge","Next","Open Poetry Forge","Forge Final Card","Finish the Story"];
+  var NEXT_LABELS = CLASS_PACK.transitions;
 
   var appState = {};
   FIELD_IDS.forEach(function(id){ appState[id] = ""; });
@@ -1105,7 +1272,7 @@
   var saveTimer = null;
   function debouncedSave(){
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(persist, 500);
+    saveTimer = setTimeout(function(){ persist(); updateWhisper(); }, 500);
   }
 
   function applyStateData(data){
@@ -1454,6 +1621,7 @@
     if(currentStep === 8) updateCardPreview();
     if(currentStep === 9){ updateLensEchoes(); renderFinalReveal(); renderTeacherSummary(); }
     window.scrollTo({ top:0, behavior:"smooth" });
+    updateWhisper();
     debouncedSave();
   }
 
@@ -2062,6 +2230,112 @@
     };
   }
 
+  /* ---- interpretive profile: every answer feeds several hidden dimensions ----
+     No important visual feature is normally controlled by one answer alone;
+     major features emerge from several supporting signals across answers. */
+  var PROFILE_DIMENSIONS = ["agency","hesitation","vulnerability","curiosity","inwardAttention","outwardAttention","socialOrientation","pastOrientation","futureOrientation","openness","constraint","movement","stillness","certainty","ambiguity","sensoryDensity","visualSpecificity","contradiction","transformation","emotionalWarmth","emotionalDistance"];
+  var sessionRevisedFields = {};
+  function resetRevisions(){
+    for(var k in sessionRevisedFields){ if(sessionRevisedFields.hasOwnProperty(k)) delete sessionRevisedFields[k]; }
+  }
+  function blankProfile(){
+    var p = { dims: {}, motifs: null, tensions: [], lens: appState.chosenLens || "" };
+    for(var i = 0; i < PROFILE_DIMENSIONS.length; i++){ p.dims[PROFILE_DIMENSIONS[i]] = { value: 0, sources: [] }; }
+    return p;
+  }
+  function bump(p, dim, amount, fid){
+    var dd = p.dims[dim];
+    if(!dd || amount <= 0) return;
+    dd.value += amount;
+    if(fid && dd.sources.indexOf(fid) === -1) dd.sources.push(fid);
+  }
+  function applyAnswerSignals(profile, F, fid){
+    var t = F.norm[fid];
+    if(!t) return;
+    var pf = F.perField[fid];
+    var toks = t.split(" ");
+    var fieldPad = " " + t + " ";
+    /* distributed-influence weights: detail > selection, poem symbolic, revision modest */
+    var w = 1;
+    if(fid === "poemText" || fid === "bestPoemLine") w = 1.6;
+    if(pf.concrete + pf.sensory >= 3) w *= 1.25;
+    if(pf.generic > 0 && pf.concrete === 0) w *= 0.5;
+    if(sessionRevisedFields[fid]) w *= 1.15;
+    function has(fk){ return F.flagFields[fk] && F.flagFields[fk].indexOf(fid) !== -1; }
+    if(F.agency.fields.active.indexOf(fid) !== -1) bump(profile, "agency", 0.5 * w, fid);
+    if(F.agency.fields.passive.indexOf(fid) !== -1) bump(profile, "constraint", 0.4 * w, fid);
+    if(has("hesitating") || has("retreating")) bump(profile, "hesitation", 0.6 * w, fid);
+    if(has("advancing")){ bump(profile, "movement", 0.4 * w, fid); bump(profile, "futureOrientation", 0.2 * w, fid); }
+    if(has("shyAnxious")) bump(profile, "vulnerability", 0.5 * w, fid);
+    if(has("surfaceDepth")){ bump(profile, "inwardAttention", 0.5 * w, fid); bump(profile, "transformation", 0.2 * w, fid); }
+    if(has("mouthFull")) bump(profile, "constraint", 0.35 * w, fid);
+    if(has("seaVast")) bump(profile, "openness", 0.45 * w, fid);
+    if(has("wideEyes") || has("focusIntense")) bump(profile, "outwardAttention", 0.4 * w, fid);
+    bump(profile, "curiosity", countIn(toks, TONE_LEXICON.curious) * 0.45 * w, fid);
+    bump(profile, "movement", countIn(toks, SENSORY_LEXICON.movement) * 0.35 * w, fid);
+    bump(profile, "stillness", (countIn(toks, TONE_LEXICON.calm) + (/\b(still|frozen|motionless|held)\b/.test(fieldPad) ? 1 : 0)) * 0.35 * w, fid);
+    bump(profile, "pastOrientation", countIn(toks, TEMPORAL_PAST) * 0.3 * w, fid);
+    bump(profile, "futureOrientation", countIn(toks, TEMPORAL_FUTURE) * 0.3 * w, fid);
+    bump(profile, "socialOrientation", (countIn(toks, ["we","us","our"]) + countIn(toks, ["they","them","people","others","everyone"])) * 0.3 * w, fid);
+    bump(profile, "inwardAttention", pf.personal * 0.25 * w, fid);
+    bump(profile, "certainty", countPhrases(fieldPad, ABSOLUTE_MARKERS) * 0.3 * w, fid);
+    bump(profile, "ambiguity", countPhrases(fieldPad, HEDGE_MARKERS) * 0.35 * w, fid);
+    bump(profile, "sensoryDensity", pf.sensory * 0.3 * w, fid);
+    bump(profile, "visualSpecificity", pf.concrete * 0.3 * w, fid);
+    bump(profile, "emotionalWarmth", (countIn(toks, TONE_LEXICON.compassionate) + countIn(toks, TONE_LEXICON.hopeful) + countIn(toks, TONE_LEXICON.playful)) * 0.4 * w, fid);
+    bump(profile, "emotionalDistance", (countIn(toks, TONE_LEXICON.detached) + countIn(toks, TONE_LEXICON.lonely)) * 0.4 * w, fid);
+    if(/\b(become|becomes|becoming|change|changes|changed|turns? into|turned into|grows?|growing)\b/.test(fieldPad)) bump(profile, "transformation", 0.5 * w, fid);
+  }
+  function combineCrossAnswerPatterns(profile, F){
+    profile.motifs = F.motifs;
+    profile.tensions = F.tensions;
+    var MOTIF_TO_DIM = { question: "curiosity", freedom: "openness", control: "constraint", pressure: "constraint",
+      memory: "pastOrientation", future: "futureOrientation", movement: "movement", silence: "constraint",
+      fear: "vulnerability", recognition: "outwardAttention", imagination: "transformation" };
+    F.motifs.list.forEach(function(m){
+      if(m.spread >= 2 && MOTIF_TO_DIM[m.motif]){
+        m.fields.forEach(function(fd){ bump(profile, MOTIF_TO_DIM[m.motif], 0.25, fd); });
+      }
+    });
+    F.tensions.forEach(function(tn){
+      (tn.supportingAnswerIds || []).forEach(function(fd){ bump(profile, "contradiction", 0.18 + tn.confidence * 0.2, fd); });
+    });
+    if(F.flags.conflictedMotion){
+      F.flagFields.conflictedMotion.forEach(function(fd){
+        bump(profile, "contradiction", 0.3, fd);
+        bump(profile, "movement", 0.2, fd);
+        bump(profile, "hesitation", 0.2, fd);
+      });
+    }
+    for(var k in profile.dims){
+      if(profile.dims.hasOwnProperty(k)){
+        var dd = profile.dims[k];
+        dd.value = Math.round(Math.min(1, dd.value / 2.2) * 100) / 100;
+        dd.support = dd.sources.length;
+      }
+    }
+    return profile;
+  }
+  function buildInterpretiveProfile(allAnswers, Fopt){
+    var F = Fopt || analyzeResponseContent(allAnswers || collectAnswers());
+    var profile = blankProfile();
+    profile.F = F;
+    for(var fid in FIELD_META){ if(FIELD_META.hasOwnProperty(fid)) applyAnswerSignals(profile, F, fid); }
+    if(appState.chosenShape) bump(profile, "visualSpecificity", 0.1, null); /* selections are weak signals */
+    return combineCrossAnswerPatterns(profile, F);
+  }
+  function deriveLensProfile(profile, chosenLens){
+    var cfg = LENS_CONFIG[chosenLens] || DEFAULT_LENS;
+    var lp = { lens: chosenLens || "", cfg: cfg, dims: {} };
+    for(var k in profile.dims){
+      if(profile.dims.hasOwnProperty(k)){
+        var mult = cfg.signalWeights[k] || 1;
+        lp.dims[k] = { value: Math.min(1, Math.round(profile.dims[k].value * mult * 100) / 100), support: profile.dims[k].support };
+      }
+    }
+    return lp;
+  }
+
   /* ---- portrait plan: semantic features -> visible traits, each with an explanation ---- */
   function derivePortraitPlan(d, F){
     var maps = [];
@@ -2082,7 +2356,7 @@
     var pressureScore = mh("pressure") + mh("control") + (F.agency.profile === "pressured" ? 2 : 0);
     var freedomScore = mh("freedom") + mh("movement") + (F.agency.profile === "chooser" ? 1 : 0);
     if(pressureScore >= 2 && pressureScore > freedomScore){
-      plan.frameInset = 30 + Math.min(pressureScore, 4) * 4;
+      plan.frameInset = VISUAL_THEME.frame.pressureBase + Math.min(pressureScore, 4) * VISUAL_THEME.frame.pressureStep;
       plan.figureScale = 1.06;
       M("A tighter frame and closer crop", "the answers keep returning to pressure, control, or expectation", mf("pressure").concat(mf("control")));
     } else if(freedomScore >= 2 && freedomScore > pressureScore){
@@ -2187,6 +2461,73 @@
     }
     if(F.originalitySignals.length){ plan.signature = F.originalitySignals[0]; M("An unusual signature mark in the corner", "an original pairing — " + F.originalitySignals[0] + " — marks the card", []); }
     return { plan: plan, maps: maps };
+  }
+
+  /* ---- visual plan with distributed-evidence gates and lens composition ---- */
+  function deriveVisualPlan(profile, lensProfile, theme){
+    var d = normalizeAnswers();
+    var F = profile.F;
+    var pp = derivePortraitPlan(d, F);
+    var plan = pp.plan;
+    function dropMap(marker){ pp.maps = pp.maps.filter(function(mp){ return mp.trait.indexOf(marker) === -1; }); }
+    function poemBacked(fk){
+      var ff = F.flagFields[fk] || [];
+      return ff.indexOf("poemText") !== -1 || ff.indexOf("bestPoemLine") !== -1;
+    }
+    /* gates: an isolated keyword may not drive a major feature; poem imagery counts as strong */
+    if(plan.seascape && (F.flagFields.seaVast || []).length < 2 && !poemBacked("seaVast") && lensProfile.dims.openness.support < 2){
+      plan.seascape = 0; dropMap("far horizon");
+    }
+    if(plan.qOut && (!F.motifs.index.question || F.motifs.index.question.spread < 2)){
+      plan.qOut = 0; dropMap("stream outward");
+    }
+    if(plan.innerLayer && (F.flagFields.surfaceDepth || []).length < 2 && !poemBacked("surfaceDepth")){
+      plan.innerLayer = 0; dropMap("lighter figure");
+    }
+    /* lens composition biases affect the final staging */
+    var cb = lensProfile.cfg.compositionBiases || {};
+    plan.motionEcho = (cb.motionEcho && lensProfile.dims.movement.value > 0.25) ? 1 : 0;
+    plan.actionLine = (cb.actionLine && plan.contrapposto) ? 1 : 0;
+    plan.inBetween = (cb.inBetween && plan.contrapposto) ? 1 : 0;
+    if(cb.splitLight && lensProfile.dims.ambiguity.value > 0.3) plan.splitLight = 1;
+    if(cb.negativeSpace && lensProfile.dims.openness.value > 0.2) plan.openSpace = 1;
+    if(cb.echoes && lensProfile.dims.pastOrientation.value > 0.3) plan.echoes = Math.max(plan.echoes, 1);
+    /* a developed contradiction deepens staging instead of multiplying symbols */
+    plan.tensionDepth = (lensProfile.dims.contradiction.value >= 0.5 && lensProfile.dims.contradiction.support >= 3) ? 2
+      : (lensProfile.dims.contradiction.value >= 0.3 ? 1 : 0);
+    if(plan.tensionDepth === 2){
+      plan.splitLight = 1;
+      plan.borderMotifs = plan.borderMotifs.slice(0, 1);
+      pp.maps.push({
+        trait: "Tension carried by light and posture rather than symbols",
+        because: "several answers develop the same contradiction from different sides",
+        fields: F.tensions[0] ? F.tensions[0].supportingAnswerIds : []
+      });
+    }
+    pp.profile = profile;
+    pp.lensProfile = lensProfile;
+    return pp;
+  }
+
+  /* ---- curator reading: interpretation voiced through the lens ---- */
+  function dimLabel(k){ return k.replace(/([A-Z])/g, " $1").toLowerCase(); }
+  function deriveCuratorReading(profile, lensProfile, d, pron, F, pp, archetype, strongest, contradiction, rng){
+    var out = buildReading(d, pron, F, pp, archetype, strongest, contradiction);
+    var top = [];
+    for(var k in profile.dims){
+      if(profile.dims.hasOwnProperty(k) && profile.dims[k].support >= 2 && profile.dims[k].value >= 0.3){
+        top.push({ k: k, v: profile.dims[k].value });
+      }
+    }
+    top.sort(function(a, b){ return b.v - a.v; });
+    if(top.length >= 2){
+      out.splice(1, 0, "Across your answers the portrait kept hearing " + dimLabel(top[0].k) + " and " + dimLabel(top[1].k) + " — no single line decided this; the pattern did.");
+    }
+    var vocab = lensProfile.cfg.readingVocabulary || [];
+    if(vocab.length){
+      out.splice(out.length - 1, 0, "The curator's note, through the " + lensProfile.cfg.label + " lens: this is " + pick(vocab, rng) + ".");
+    }
+    return out;
   }
 
   /* ---- archetype from motifs, tension, tone, agency ---- */
@@ -2339,8 +2680,79 @@
       + (F.depth.application ? 12 : 0)
       + Math.min(F.originalitySignals.length, 2) * 4
       - Math.min(F.specificity.generic, 4) * 3;
+    var sb = lensConf().scoringBiases || {};
+    spec = spec * (sb.visual || 1);
+    depth = depth * (sb.depth || 1);
+    personal = personal * (sb.personal || 1);
     function clampScore(n){ return Math.max(3, Math.min(96, Math.round(n))); }
     return { visual: clampScore(spec), coherence: clampScore(depth), originality: clampScore(personal) };
+  }
+
+  /* ---- dynamic follow-ups: Observe -> Prove -> Interpret -> Transfer -> Tension ----
+     Deterministic local rules; templates come from the active lens (FOLLOW_UP_RULES). */
+  var FOLLOW_UP_RULES = [
+    { type: "tension", test: function(pad, toks, concrete, generic, interp){
+        return (/(moves? forward|advanc|reach)/.test(pad) && /(pulls? back|retreat|stopp|withdraw|hesitat)/.test(pad)) ||
+               (/(curious|curiosity|wonder)/.test(pad) && /(fear|afraid|scared)/.test(pad));
+      } },
+    { type: "vague", test: function(pad, toks, concrete, generic, interp){
+        return (toks.length < 4 && concrete === 0) || (generic > 0 && concrete === 0);
+      } },
+    { type: "descriptive", test: function(pad, toks, concrete, generic, interp){
+        return concrete >= 2 && interp === 0;
+      } },
+    { type: "interpretive", test: function(pad, toks, concrete, generic, interp){
+        return interp >= 1;
+      } }
+  ];
+  function evaluateFollowUp(fid){
+    var text = (appState[fid] || "").trim();
+    if(!text || !FIELD_META[fid]) return "";
+    var t = normalizeTextForAnalysis(text);
+    var toks = t.split(" ");
+    var pad = " " + t + " ";
+    var concrete = countIn(toks, CONCRETE_WORDS);
+    var generic = countIn(toks, GENERIC_WORDS);
+    var interp = countPhrases(pad, INTERP_MARKERS) + countPhrases(pad, CAUSAL_MARKERS);
+    var fu = lensConf().followUpTypes;
+    for(var i = 0; i < FOLLOW_UP_RULES.length; i++){
+      if(FOLLOW_UP_RULES[i].test(pad, toks, concrete, generic, interp)) return fu[FOLLOW_UP_RULES[i].type] || "";
+    }
+    return "";
+  }
+  var followTimer = null;
+  function scheduleFollowUp(fieldId){
+    clearTimeout(followTimer);
+    followTimer = setTimeout(function(){ renderFollowUp(fieldId); }, 900);
+  }
+  function renderFollowUp(fid){
+    var el = document.getElementById(fid);
+    if(!el || !el.closest) return;
+    var block = el.closest(".prompt-block");
+    if(!block) return;
+    var note = block.querySelector(".follow-up");
+    var msg = evaluateFollowUp(fid);
+    if(!msg){ if(note) note.parentNode.removeChild(note); return; }
+    if(!note){
+      note = document.createElement("p");
+      note.className = "follow-up";
+      block.appendChild(note);
+    }
+    note.textContent = msg;
+  }
+
+  /* ---- subtle progress feedback: never the finished figure ---- */
+  var lastWhisper = "";
+  function updateWhisper(){
+    var el = document.getElementById("progressWhisper");
+    if(!el) return;
+    if(currentStep === 0 || currentStep === 9){ el.textContent = ""; lastWhisper = ""; return; }
+    var F = analyzeResponseContent(collectAnswers());
+    var msg = "The final figure remains sealed.";
+    if(F.tensions.length && F.tensions[0].confidence >= 0.5) msg = "A contradiction is beginning to form.";
+    else if(F.flags.conflictedMotion || F.sensory.movement >= 2) msg = "The portrait has gained movement.";
+    else if(F.specificity.concrete + F.sensoryTotal >= 8) msg = "Your interpretation now has visual evidence.";
+    if(msg !== lastWhisper){ lastWhisper = msg; el.textContent = msg; }
   }
 
   /* ---- judgment ---- */
@@ -2555,15 +2967,16 @@
     var cold = /\b(cold|blue|grey|gray|pale|ice|icy|winter|moon|silver)\b/.test(lightT);
     var warm = /\b(warm|gold|golden|amber|orange|yellow|sun|candle|fire|burning)\b/.test(lightT);
     var dim = /\b(dim|dark|darker|shadow|night|dusk|low)\b/.test(lightT);
-    var wall = cold ? "#1c2634" : warm ? "#2e2517" : dim ? "#121220" : "#1f1f2b";
-    var spot = cold ? "#a9c2e6" : warm ? "#ecc27b" : "#cfc4ea";
+    var TL = VISUAL_THEME.lighting;
+    var wall = cold ? TL.coldWall : warm ? TL.warmWall : dim ? TL.dimWall : TL.neutralWall;
+    var spot = cold ? TL.coldSpot : warm ? TL.warmSpot : TL.neutralSpot;
     var skin = mixHex(base, "#d9b08c", 0.55);
     var accent = mixHex(base, "#ffffff", 0.4);
     var isAnim = d.lens === "animation";
 
     var bodyN = " " + (F.norm.bodyShape || "") + " ";
     var roundBoost = (d.shape === "round") || /\b(round|big|heavy|large|full|wide|soft)\b/.test(bodyN);
-    var massW = roundBoost ? 1.16 : 1;
+    var massW = roundBoost ? VISUAL_THEME.proportion.massBoost : 1;
     var handScaleSem = (plan.handMode === "big" || d.shape === "hands") ? 1.5 : (plan.handMode === "fist" ? 0.95 : 1.05);
     var eyeEmph = ((d.shape === "eyes") ? 1 : 0) + (plan.eyeBoost ? 1 : 0);
     var tinyMouth = (d.shape === "mouth") || !!F.motifs.index.silence;
@@ -2690,16 +3103,16 @@
     var lightFromLeft = spotCx <= 300;
     var shadeSide = lightFromLeft ? 1 : -1;
     var turn = plan.gazeX;
-    var leanF = plan.contrapposto ? 12 : 0;
-    var hipBk = plan.contrapposto ? -10 : 0;
-    var headR = 43 + eyeEmph * 2 + (focusFace ? 4 : 0);
+    var leanF = plan.contrapposto ? (plan.inBetween ? 16 : 12) : 0;
+    var hipBk = plan.contrapposto ? (plan.inBetween ? -14 : -10) : 0;
+    var headR = VISUAL_THEME.proportion.headR + eyeEmph * 2 + (focusFace ? 4 : 0);
     var headCy = (hunched ? 224 : 210) + (plan.headFwd ? 8 : 0);
     var headCx = cx + turn * 7 + (plan.headFwd ? 12 : 0) + Math.round(leanF * 0.7);
     var shoulderY = hunched ? 318 : 304;
     var asymLift = plan.browAsym ? 10 : 0;
-    var shoulderHalf = Math.round(114 * massW * (plan.shyIn ? 0.93 : 1));
-    var bellyHalf = Math.round(152 * massW);
-    var hipHalf = Math.round(118 * massW);
+    var shoulderHalf = Math.round(VISUAL_THEME.proportion.shoulderHalf * massW * (plan.shyIn ? 0.93 : 1));
+    var bellyHalf = Math.round(VISUAL_THEME.proportion.bellyHalf * massW);
+    var hipHalf = Math.round(VISUAL_THEME.proportion.hipHalf * massW);
     var hipY = 566;
     var lShY = shoulderY + asymLift, rShY = shoulderY;
 
@@ -2728,6 +3141,10 @@
       + ' Z';
     s.push('<path d="' + torsoPath + '" fill="url(#rvlBody)" stroke="' + garLine + '" stroke-width="3"/>');
     if(plan.innerLayer) s.push('<g transform="translate(' + (-shadeSide * 7) + ' -5)"><path d="' + torsoPath + '" fill="none" stroke="' + accent + '" stroke-width="2" opacity="0.14"/></g>');
+    if(plan.motionEcho){
+      s.push('<g transform="translate(-16 2)" opacity="0.10"><path d="' + torsoPath + '" fill="none" stroke="' + accent + '" stroke-width="2"/></g>');
+      s.push('<g transform="translate(-30 4)" opacity="0.05"><path d="' + torsoPath + '" fill="none" stroke="' + accent + '" stroke-width="2"/></g>');
+    }
     s.push('<path d="M ' + (cx + shadeSide * Math.round(bellyHalf * 0.42)) + ' ' + (shoulderY + 32)
       + ' Q ' + (cx + shadeSide * bellyHalf) + ' 432 ' + (cx + shadeSide * Math.round(hipHalf * 0.75)) + ' ' + (hipY - 8)
       + ' Q ' + (cx + shadeSide * Math.round(bellyHalf * 0.7)) + ' 442 ' + (cx + shadeSide * Math.round(bellyHalf * 0.5)) + ' ' + (shoulderY + 36)
@@ -2897,6 +3314,7 @@
       s.push('<path d="M ' + (cx - 140) + ' 716 q 60 -10 120 -4" stroke="' + accent + '" stroke-width="2" fill="none" opacity="0.09" stroke-linecap="round"/>');
     }
     s.push('</g>');
+    if(plan.actionLine) s.push('<path d="M ' + (300 + plan.figureDx - 140) + ' 706 L ' + (300 + plan.figureDx + 96) + ' 168" stroke="' + accent + '" stroke-width="3" opacity="0.09" stroke-linecap="round"/>');
     if(plan.signature){
       s.push('<circle cx="52" cy="754" r="11" fill="#0d0d15" opacity="0.7"/>');
       s.push('<path d="M 56 744 l 3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1 Z" fill="' + accent + '" opacity="0.55"/>');
@@ -2937,6 +3355,11 @@
     artRevealed = false;
     revealSeed = 0;
     artBusy = false;
+    revealStage = -1;
+    revealPromptIndex = 0;
+    prevTraitList = null;
+    resetRevisions();
+    applyRevealStage();
     document.getElementById("artSvgHost").innerHTML = "";
     document.getElementById("artErrorBanner").hidden = true;
     document.getElementById("revealBtn").hidden = false;
@@ -2956,6 +3379,8 @@
       revealBtn.disabled = false; reBtn.disabled = false;
       revealBtn.hidden = true; reBtn.hidden = false;
       artRevealed = true;
+      if(revealStage < 0){ revealStage = 0; revealPromptIndex = 0; }
+      applyRevealStage();
     }
     function showFallback(withError){
       document.getElementById("artSvgHost").innerHTML = buildFallbackSvg(lastData);
@@ -2982,13 +3407,40 @@
       img.src = j.imageUrl;
     }).catch(function(){ showFallback(true); });
   }
+  var revealStage = -1, revealPromptIndex = 0, prevTraitList = null;
+  function applyRevealStage(){
+    var g1 = document.querySelectorAll(".veil-1"), g2 = document.querySelectorAll(".veil-2"), i;
+    for(i = 0; i < g1.length; i++){ g1[i].classList.toggle("veiled", revealStage < 1); }
+    for(i = 0; i < g2.length; i++){ g2[i].classList.toggle("veiled", revealStage < 2); }
+    var pr = document.getElementById("revealPrompts");
+    if(!pr) return;
+    if(revealStage === 0){
+      pr.hidden = false;
+      document.getElementById("revealPromptText").textContent = CLASS_PACK.revealPrompts[revealPromptIndex] || "";
+      document.getElementById("revealNextBtn").textContent = revealPromptIndex < CLASS_PACK.revealPrompts.length - 1 ? "Continue" : "Hear the curator";
+    } else if(revealStage === 1){
+      pr.hidden = false;
+      document.getElementById("revealPromptText").textContent = "Sit with the curator's interpretation, then —";
+      document.getElementById("revealNextBtn").textContent = "See the evidence";
+    } else {
+      pr.hidden = true;
+    }
+  }
+  function advanceReveal(){
+    if(revealStage === 0 && revealPromptIndex < CLASS_PACK.revealPrompts.length - 1){ revealPromptIndex++; }
+    else { revealStage++; }
+    applyRevealStage();
+  }
+
   function renderFinalReveal(){
     var d = normalizeAnswers();
     lastData = d;
     var pron = detectPronoun(d);
     var F = analyzeResponseContent(collectAnswers());
     lastFeatures = F;
-    var pp = derivePortraitPlan(d, F);
+    var profile = buildInterpretiveProfile(null, F);
+    var lensProfile = deriveLensProfile(profile, appState.chosenLens);
+    var pp = deriveVisualPlan(profile, lensProfile, VISUAL_THEME);
     lastPlan = pp;
     var rng = makeRng((F.seed + revealSeed * 104729) >>> 0);
     var stats = analyzeAnswers(F);
@@ -3002,7 +3454,7 @@
     document.getElementById("archetypeTitle").textContent = archetype.title;
     var readingEl = document.getElementById("tarotReading");
     readingEl.innerHTML = "";
-    buildReading(d, pron, F, pp, archetype, strongest, contradiction).forEach(function(sentence){
+    deriveCuratorReading(profile, lensProfile, d, pron, F, pp, archetype, strongest, contradiction, rng).forEach(function(sentence){
       var p = document.createElement("p");
       p.textContent = sentence;
       readingEl.appendChild(p);
@@ -3053,6 +3505,29 @@
       evEl.appendChild(li);
     });
 
+    var traitList = [];
+    pp.maps.forEach(function(mp){ traitList.push(mp.trait); });
+    var deltaEl = document.getElementById("revisionDelta");
+    if(deltaEl){
+      if(prevTraitList && artRevealed){
+        var added = traitList.filter(function(x){ return prevTraitList.indexOf(x) === -1; });
+        var removed = prevTraitList.filter(function(x){ return traitList.indexOf(x) === -1; });
+        if(added.length || removed.length){
+          var deltaMsg = "Since your revision: ";
+          if(added.length) deltaMsg += "the portrait gained " + lcFirstText(added[0]) + (added.length > 1 ? ", and more" : "");
+          if(removed.length) deltaMsg += (added.length ? "; " : "") + "it let go of " + lcFirstText(removed[0]);
+          deltaEl.textContent = deltaMsg + ".";
+          deltaEl.hidden = false;
+        } else {
+          deltaEl.textContent = "Since your revision: the same shape, holding steadier.";
+          deltaEl.hidden = false;
+        }
+      } else {
+        deltaEl.hidden = true;
+      }
+    }
+    prevTraitList = traitList;
+
     var whyEl = document.getElementById("portraitWhyList");
     whyEl.innerHTML = "";
     if(pp.maps.length){
@@ -3086,6 +3561,7 @@
       document.getElementById("revealBtn").hidden = false;
       document.getElementById("reinterpretBtn").hidden = true;
     }
+    applyRevealStage();
   }
   function goToWeakest(){
     if(!weakestFieldId) return;
@@ -3111,6 +3587,24 @@
     debouncedSave();
   }
 
+  /* ---------------- Engine surface (documented interface + QA/debug) ---------------- */
+  var BRYAN_LEARNING_ENGINE = {
+    version: "1.0",
+    creationStandard: BRYAN_APP_CREATION_STANDARD,
+    interpretationStandard: BRYAN_RESPONSE_INTERPRETATION_STANDARD,
+    classPack: CLASS_PACK,
+    lenses: LENS_CONFIG,
+    theme: VISUAL_THEME,
+    analyze: function(){ return analyzeResponseContent(collectAnswers()); },
+    profile: function(){ return buildInterpretiveProfile(collectAnswers()); },
+    lensProfile: function(){ return deriveLensProfile(buildInterpretiveProfile(collectAnswers()), appState.chosenLens); },
+    followUp: evaluateFollowUp,
+    plan: function(){ return lastPlan; },
+    exportState: currentStateData,
+    revisedFields: sessionRevisedFields
+  };
+  window.BRYAN_LEARNING_ENGINE = BRYAN_LEARNING_ENGINE;
+
   /* ---------------- Init ---------------- */
   function init(){
     setupSpeech();
@@ -3123,8 +3617,11 @@
     stage.addEventListener("input", function(e){
       var id = e.target.id;
       if(FIELD_IDS.indexOf(id) !== -1){
+        var prev = appState[id];
         appState[id] = e.target.value;
+        if(prev && prev.trim() && prev !== e.target.value) sessionRevisedFields[id] = true;
         debouncedSave();
+        scheduleFollowUp(id);
         if(currentStep === 8) updateCardPreview();
       }
     });
@@ -3152,6 +3649,7 @@
       renderFinalReveal();
     });
     document.getElementById("reviseBtn").addEventListener("click", goToWeakest);
+    document.getElementById("revealNextBtn").addEventListener("click", advanceReveal);
 
     teacherToggleBtn.addEventListener("click", toggleTeacherMode);
     backBtn.addEventListener("click", goBack);
