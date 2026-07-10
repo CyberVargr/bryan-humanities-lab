@@ -2478,12 +2478,9 @@
 
     var bodyN = " " + (F.norm.bodyShape || "") + " ";
     var roundBoost = (d.shape === "round") || /\b(round|big|heavy|large|full|wide|soft)\b/.test(bodyN);
-    var torsoRx = roundBoost ? 178 : 140;
-    var handR = 27;
-    if(plan.handMode === "big" || d.shape === "hands") handR = 44;
-    if(plan.handMode === "fist") handR = 23;
-    var eyeR = (d.shape === "eyes") ? 15 : 8;
-    if(plan.eyeBoost) eyeR += 4;
+    var massW = roundBoost ? 1.16 : 1;
+    var handScaleSem = (plan.handMode === "big" || d.shape === "hands") ? 1.5 : (plan.handMode === "fist" ? 0.95 : 1.05);
+    var eyeEmph = ((d.shape === "eyes") ? 1 : 0) + (plan.eyeBoost ? 1 : 0);
     var tinyMouth = (d.shape === "mouth") || !!F.motifs.index.silence;
     var bigFeet = (d.shape === "feet") || !!plan.feetPlanted;
     var bigShadow = (d.shape === "shadow") || /\bshadow\b/.test(bodyN);
@@ -2492,23 +2489,18 @@
     var sad = t0 === "lonely" || t0 === "ashamed";
     var afraid = t0 === "anxious";
     var glad = t0 === "playful" || t0 === "hopeful" || t0 === "curious";
-    if(afraid) eyeR += 2;
 
     var hunched = !!plan.hunch && !plan.upright;
-    var headTilt = hunched ? 9 : (plan.upright ? 0 : 3);
-    var headY = hunched ? 286 : 260;
     var powerN = " " + (F.norm.characterPower || "") + " ";
     var qTheme = /\b(question|questions|curious|ask|asks|wonder|why)\b/.test(powerN);
     var lightTheme = /\b(light|glow|glows|sun|lantern|star|shine|shines)\b/.test(powerN);
     var lockTheme = plan.chest.type === "lock";
-    var stuckTheme = false;
     var movement = F.sensory.movement >= 1 || plan.openSpace === 1;
     var focusN = " " + (F.norm.scene1Camera || "") + " ";
     var focusHands = /\bhands?\b/.test(focusN);
     var focusFace = /\b(face|eye|eyes|head|mouth|expression)\b/.test(focusN);
-    var spotCx = focusHands ? 300 + torsoRx + 20 : 300 + plan.figureDx;
-    var spotCy = focusFace ? headY : (focusHands ? 615 : 390);
-    var handY = plan.handLift ? 585 : 618;
+    var spotCx = focusHands ? 300 + Math.round(160 * massW) : 300 + plan.figureDx;
+    var spotCy = focusFace ? 210 : (focusHands ? 520 : 400);
     var gazeShiftX = Math.round(plan.gazeX * 4);
     var gazeShiftY = Math.round(plan.gazeY * 2);
 
@@ -2557,18 +2549,31 @@
     s.push('<g' + sceneTilt + '>');
     s.push('<ellipse cx="' + spotCx + '" cy="' + spotCy + '" rx="330" ry="430" fill="url(#rvlSpot)"/>');
     if(plan.splitLight) s.push('<ellipse cx="' + (600 - spotCx) + '" cy="' + (spotCy + 90) + '" rx="290" ry="390" fill="url(#rvlSpot2)"/>');
-    s.push('<rect y="690" width="600" height="110" fill="' + shadeHex(wall, -0.35) + '"/>');
+    s.push('<rect y="650" width="600" height="150" fill="' + shadeHex(wall, -0.3) + '"/>');
+    s.push('<path d="M 0 650 H 600" stroke="rgba(255,255,255,0.07)" stroke-width="2"/>');
+    s.push('<path d="M 0 168 H 600" stroke="rgba(255,255,255,0.05)" stroke-width="2"/>');
+    s.push('<ellipse cx="' + spotCx + '" cy="712" rx="210" ry="30" fill="' + spot + '" opacity="0.07"/>');
     if(plan.openSpace){
-      s.push('<path d="M 30 600 H 570" stroke="rgba(255,255,255,0.10)" stroke-width="2"/>');
-      s.push('<rect x="516" y="566" width="16" height="30" rx="2" fill="none" stroke="' + accent + '" stroke-opacity="0.4" stroke-width="2"/>');
+      s.push('<rect x="500" y="470" width="52" height="180" fill="' + spot + '" opacity="0.10"/>');
+      s.push('<rect x="500" y="470" width="52" height="180" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>');
     }
-    var bmx = 64, bm, bc;
-    for(bm = 0; bm < plan.borderMotifs.length; bm++){
-      for(bc = 0; bc < plan.borderMotifs[bm].count; bc++){
-        s.push(motifGlyph(plan.borderMotifs[bm].glyph, bmx, plan.frameInset + 34, mixHex(accent, wall, 0.25)));
-        bmx += 42;
+    var bm, bc;
+    for(bm = 0; bm < plan.borderMotifs.length && bm < 2; bm++){
+      var sx0 = bm === 0 ? 128 : 474;
+      var sy0 = bm === 0 ? 252 : 306;
+      s.push('<g transform="translate(' + sx0 + ' ' + sy0 + ') scale(3.4)" opacity="0.07">' + motifGlyph(plan.borderMotifs[bm].glyph, 0, 0, "#ffffff") + '</g>');
+    }
+    var totalMarks = 0;
+    for(bm = 0; bm < plan.borderMotifs.length; bm++){ totalMarks += plan.borderMotifs[bm].count; }
+    if(totalMarks){
+      var matY = 800 - plan.frameInset - 22;
+      var bmx = 300 - Math.round((totalMarks * 30 - 16) / 2);
+      for(bm = 0; bm < plan.borderMotifs.length; bm++){
+        for(bc = 0; bc < plan.borderMotifs[bm].count; bc++){
+          s.push('<g opacity="0.45">' + motifGlyph(plan.borderMotifs[bm].glyph, bmx, matY, mixHex(accent, wall, 0.3)) + '</g>');
+          bmx += 30;
+        }
       }
-      bmx += 14;
     }
     if(d.lens === "poetry"){ for(var pl = 0; pl < 3; pl++) s.push('<rect x="58" y="' + (116 + pl * 30) + '" width="' + (200 - pl * 42) + '" height="3" rx="1.5" fill="rgba(255,255,255,0.10)"/>'); }
     if(d.lens === "emotion") s.push('<circle cx="300" cy="480" r="272" fill="none" stroke="' + accent + '" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="4 12"/>');
@@ -2576,103 +2581,183 @@
     if(bigShadow) s.push('<ellipse cx="330" cy="430" rx="155" ry="305" fill="#000" opacity="0.28" filter="url(#rvlBlur)"/>');
     s.push('<g transform="translate(' + (300 + plan.figureDx) + ' 480) scale(' + plan.figureScale + ') translate(-300 -480)">');
     if(plan.echoes){
+      var echoCol = mixHex(base, "#ffffff", 0.3);
       for(var ec = 1; ec <= plan.echoes; ec++){
-        s.push('<ellipse cx="' + (300 - ec * 16) + '" cy="' + (516 - ec * 8) + '" rx="' + torsoRx + '" ry="206" fill="' + base + '" opacity="' + (0.12 / ec).toFixed(2) + '"/>');
-        s.push('<circle cx="' + (300 - ec * 16) + '" cy="' + (headY - ec * 8) + '" r="82" fill="' + skin + '" opacity="' + (0.1 / ec).toFixed(2) + '"/>');
+        s.push('<g transform="translate(' + (-ec * 20) + ' ' + (-ec * 6) + ')" opacity="' + (0.16 / ec).toFixed(2) + '">');
+        s.push('<ellipse cx="300" cy="465" rx="' + Math.round(150 * massW) + '" ry="180" fill="none" stroke="' + echoCol + '" stroke-width="2.5"/>');
+        s.push('<circle cx="300" cy="212" r="46" fill="none" stroke="' + echoCol + '" stroke-width="2.5"/>');
+        s.push('</g>');
       }
     }
-    s.push('<ellipse cx="300" cy="742" rx="' + (bigShadow ? 250 : torsoRx + 42) + '" ry="' + (bigShadow ? 44 : 26) + '" fill="#000" opacity="' + (bigShadow ? 0.5 : 0.36) + '" filter="url(#rvlBlur)"/>');
-    var footDx = plan.feetPlanted ? 86 : 62;
-    s.push('<ellipse cx="' + (300 - footDx) + '" cy="738" rx="' + (bigFeet ? 66 : 44) + '" ry="20" fill="' + shadeHex(base, -0.45) + '"/>');
-    s.push('<ellipse cx="' + (300 + footDx) + '" cy="738" rx="' + (bigFeet ? 66 : 44) + '" ry="20" fill="' + shadeHex(base, -0.45) + '"/>');
-    if(plan.feetPlanted) s.push('<path d="M ' + (300 - footDx - 40) + ' 758 H ' + (300 + footDx + 40) + '" stroke="rgba(255,255,255,0.10)" stroke-width="3" stroke-linecap="round"/>');
-    var armTilt = hunched ? 8 : 16;
-    s.push('<ellipse cx="' + (300 - torsoRx + 2) + '" cy="520" rx="34" ry="112" fill="url(#rvlBody)" stroke="' + shadeHex(base, -0.5) + '" stroke-width="3" transform="rotate(' + armTilt + ' ' + (300 - torsoRx + 2) + ' 520)"/>');
-    s.push('<ellipse cx="' + (300 + torsoRx - 2) + '" cy="520" rx="34" ry="112" fill="url(#rvlBody)" stroke="' + shadeHex(base, -0.5) + '" stroke-width="3" transform="rotate(' + (-armTilt) + ' ' + (300 + torsoRx - 2) + ' 520)"/>');
-    s.push('<ellipse cx="300" cy="516" rx="' + torsoRx + '" ry="206" fill="url(#rvlBody)" stroke="' + shadeHex(base, -0.5) + '" stroke-width="3"/>');
-    var handScale = focusHands ? 1.22 : 1;
-    var hR = Math.round(handR * handScale);
-    var handXs = [300 - torsoRx - 24, 300 + torsoRx + 24], hxi;
-    for(hxi = 0; hxi < 2; hxi++){
-      var hxx = handXs[hxi];
-      s.push('<circle cx="' + hxx + '" cy="' + handY + '" r="' + hR + '" fill="url(#rvlHead)" stroke="' + shadeHex(skin, -0.4) + '" stroke-width="3"/>');
+    var cx = 300;
+    var garLine = shadeHex(base, -0.55);
+    var skinLine = shadeHex(skin, -0.45);
+    var lightFromLeft = spotCx <= 300;
+    var shadeSide = lightFromLeft ? 1 : -1;
+    var turn = plan.gazeX;
+    var headCx = cx + turn * 7;
+    var headR = 43 + eyeEmph * 2 + (focusFace ? 4 : 0);
+    var headCy = hunched ? 224 : 210;
+    var shoulderY = hunched ? 318 : 304;
+    var asymLift = plan.browAsym ? 10 : 0;
+    var shoulderHalf = Math.round(114 * massW);
+    var bellyHalf = Math.round(152 * massW);
+    var hipHalf = Math.round(118 * massW);
+    var hipY = 566;
+    var lShY = shoulderY + asymLift, rShY = shoulderY;
+
+    s.push('<ellipse cx="300" cy="726" rx="' + (bigShadow ? 230 : Math.round(150 * massW) + 40) + '" ry="' + (bigShadow ? 40 : 24) + '" fill="#000" opacity="' + (bigShadow ? 0.5 : 0.38) + '" filter="url(#rvlBlur)"/>');
+
+    /* legs and shoes */
+    var footDx = plan.feetPlanted ? 80 : 48;
+    var legW = Math.round(42 * massW);
+    var footLen = bigFeet ? 52 : 40;
+    s.push('<path d="M ' + (cx - 54) + ' ' + (hipY - 20) + ' L ' + (cx - footDx) + ' 696" stroke="' + shadeHex(base, -0.3) + '" stroke-width="' + legW + '" stroke-linecap="round"/>');
+    s.push('<path d="M ' + (cx + 54) + ' ' + (hipY - 20) + ' L ' + (cx + footDx) + ' 696" stroke="' + shadeHex(base, -0.3) + '" stroke-width="' + legW + '" stroke-linecap="round"/>');
+    s.push('<ellipse cx="' + (cx - footDx - Math.round(footLen * 0.3)) + '" cy="708" rx="' + footLen + '" ry="13" fill="#17141d" stroke="rgba(0,0,0,0.5)" stroke-width="2"/>');
+    s.push('<ellipse cx="' + (cx + footDx + Math.round(footLen * 0.3)) + '" cy="708" rx="' + footLen + '" ry="13" fill="#17141d" stroke="rgba(0,0,0,0.5)" stroke-width="2"/>');
+    if(plan.feetPlanted) s.push('<path d="M ' + (cx - footDx - footLen - 26) + ' 726 H ' + (cx + footDx + footLen + 26) + '" stroke="rgba(255,255,255,0.10)" stroke-width="3" stroke-linecap="round"/>');
+
+    /* monumental torso garment */
+    s.push('<path d="M ' + (cx - shoulderHalf) + ' ' + (lShY + 26)
+      + ' C ' + (cx - bellyHalf) + ' ' + (lShY + 120) + ' ' + (cx - bellyHalf) + ' 500 ' + (cx - hipHalf) + ' ' + hipY
+      + ' Q ' + cx + ' ' + (hipY + 34) + ' ' + (cx + hipHalf) + ' ' + hipY
+      + ' C ' + (cx + bellyHalf) + ' 500 ' + (cx + bellyHalf) + ' ' + (rShY + 120) + ' ' + (cx + shoulderHalf) + ' ' + (rShY + 26)
+      + ' Q ' + (cx + Math.round(shoulderHalf * 0.55)) + ' ' + (rShY - 14) + ' ' + (cx + 30) + ' ' + (rShY - 16)
+      + ' L ' + (cx - 30) + ' ' + (lShY - 16)
+      + ' Q ' + (cx - Math.round(shoulderHalf * 0.55)) + ' ' + (lShY - 14) + ' ' + (cx - shoulderHalf) + ' ' + (lShY + 26)
+      + ' Z" fill="url(#rvlBody)" stroke="' + garLine + '" stroke-width="3"/>');
+    s.push('<path d="M ' + (cx + shadeSide * Math.round(bellyHalf * 0.42)) + ' ' + (shoulderY + 32)
+      + ' Q ' + (cx + shadeSide * bellyHalf) + ' 432 ' + (cx + shadeSide * Math.round(hipHalf * 0.75)) + ' ' + (hipY - 8)
+      + ' Q ' + (cx + shadeSide * Math.round(bellyHalf * 0.7)) + ' 442 ' + (cx + shadeSide * Math.round(bellyHalf * 0.5)) + ' ' + (shoulderY + 36)
+      + ' Z" fill="#000" opacity="0.14"/>');
+    s.push('<path d="M ' + (cx - shadeSide * Math.round(shoulderHalf * 0.72)) + ' ' + (shoulderY + 20)
+      + ' Q ' + (cx - shadeSide * Math.round(bellyHalf * 0.94)) + ' 424 ' + (cx - shadeSide * Math.round(hipHalf * 0.8)) + ' ' + (hipY - 22)
+      + '" stroke="' + shadeHex(base, 0.5) + '" stroke-width="5" fill="none" opacity="0.35" stroke-linecap="round"/>');
+
+    /* arms: sculpted tapered limbs, sleeve outline behind fill */
+    var armW = Math.round(34 * massW);
+    var lWx = cx - (bellyHalf + (hunched ? 8 : 26)), lWy = hunched ? 556 : 536;
+    var rWx = cx + (bellyHalf + (hunched ? 8 : 26)), rWy = hunched ? 556 : 536;
+    if(plan.handLift){ rWx = cx + 98; rWy = 416; }
+    var lArm = 'M ' + (cx - shoulderHalf + 14) + ' ' + (lShY + 40) + ' Q ' + (cx - bellyHalf - 34) + ' 440 ' + lWx + ' ' + (lWy - 12);
+    var rArm = plan.handLift
+      ? 'M ' + (cx + shoulderHalf - 14) + ' ' + (rShY + 40) + ' Q ' + (cx + bellyHalf + 44) + ' 480 ' + rWx + ' ' + (rWy + 16)
+      : 'M ' + (cx + shoulderHalf - 14) + ' ' + (rShY + 40) + ' Q ' + (cx + bellyHalf + 34) + ' 440 ' + rWx + ' ' + (rWy - 12);
+    s.push('<path d="' + lArm + '" stroke="' + garLine + '" stroke-width="' + (armW + 5) + '" fill="none" stroke-linecap="round"/>');
+    s.push('<path d="' + lArm + '" stroke="url(#rvlBody)" stroke-width="' + armW + '" fill="none" stroke-linecap="round"/>');
+    s.push('<path d="' + rArm + '" stroke="' + garLine + '" stroke-width="' + (armW + 5) + '" fill="none" stroke-linecap="round"/>');
+    s.push('<path d="' + rArm + '" stroke="url(#rvlBody)" stroke-width="' + armW + '" fill="none" stroke-linecap="round"/>');
+
+    /* expressive hands */
+    var hs = handScaleSem * (focusHands ? 1.2 : 1);
+    function drawHand(hxx, hyy, dir){
+      var pw = Math.round(15 * hs), ph = Math.round(19 * hs);
+      var fl = Math.round(17 * hs);
+      s.push('<ellipse cx="' + hxx + '" cy="' + hyy + '" rx="' + pw + '" ry="' + ph + '" fill="url(#rvlHead)" stroke="' + skinLine + '" stroke-width="2.5"/>');
+      if(plan.handMode === "fist"){
+        s.push('<path d="M ' + (hxx - pw + 4) + ' ' + (hyy - 4) + ' h ' + (pw * 2 - 8) + ' M ' + (hxx - pw + 4) + ' ' + (hyy + 3) + ' h ' + (pw * 2 - 8) + '" stroke="' + skinLine + '" stroke-width="2" stroke-linecap="round"/>');
+        return;
+      }
+      var spread = plan.handMode === "open" ? 9 : 5;
+      for(var fi2 = 0; fi2 < 4; fi2++){
+        var off = Math.round((fi2 - 1.5) * spread * hs);
+        s.push('<path d="M ' + (hxx + Math.round(off * 0.55)) + ' ' + (hyy - ph + 5) + ' L ' + (hxx + off) + ' ' + (hyy - ph - fl) + '" stroke="url(#rvlHead)" stroke-width="' + Math.max(4, Math.round(6 * hs)) + '" stroke-linecap="round"/>');
+      }
       if(plan.handMode === "open"){
-        for(var fg = -1; fg <= 1; fg++){
-          s.push('<circle cx="' + (hxx + fg * Math.round(hR * 0.6)) + '" cy="' + (handY - hR - 4) + '" r="' + Math.max(4, Math.round(hR * 0.28)) + '" fill="url(#rvlHead)" stroke="' + shadeHex(skin, -0.4) + '" stroke-width="2"/>');
-        }
-      } else if(plan.handMode === "fist"){
-        s.push('<path d="M ' + (hxx - hR + 5) + ' ' + (handY - 3) + ' H ' + (hxx + hR - 5) + '" stroke="' + shadeHex(skin, -0.5) + '" stroke-width="3" stroke-linecap="round"/>');
+        s.push('<path d="M ' + (hxx + dir * (pw - 3)) + ' ' + (hyy - 4) + ' L ' + (hxx + dir * (pw + Math.round(fl * 0.8))) + ' ' + (hyy - Math.round(ph * 0.7)) + '" stroke="url(#rvlHead)" stroke-width="' + Math.max(4, Math.round(6 * hs)) + '" stroke-linecap="round"/>');
       }
     }
-    if(plan.halo) s.push('<circle cx="300" cy="' + headY + '" r="112" fill="none" stroke="' + spot + '" stroke-opacity="0.35" stroke-width="7"/>');
-    s.push('<g transform="rotate(' + headTilt + ' 300 ' + headY + ')">');
-    s.push('<circle cx="300" cy="' + headY + '" r="' + (focusFace ? 88 : 82) + '" fill="url(#rvlHead)" stroke="' + shadeHex(skin, -0.4) + '" stroke-width="3"/>');
-    s.push('<path d="M 224 ' + (headY - 28) + ' Q 300 ' + (headY - 108) + ' 376 ' + (headY - 28) + ' Q 340 ' + (headY - 62) + ' 300 ' + (headY - 60) + ' Q 260 ' + (headY - 62) + ' 224 ' + (headY - 28) + ' Z" fill="' + shadeHex(base, -0.55) + '"/>');
-    var gazeDx = gazeShiftX + (lockTheme ? -Math.round(eyeR * 0.35) : 0);
-    var gazeDy = gazeShiftY + (lockTheme ? -Math.round(eyeR * 0.25) : 0);
-    if(afraid){
-      s.push('<circle cx="270" cy="' + (headY - 8) + '" r="' + (eyeR + 3) + '" fill="#f5f3fa"/>');
-      s.push('<circle cx="330" cy="' + (headY - 8) + '" r="' + (eyeR + 3) + '" fill="#f5f3fa"/>');
+    drawHand(lWx, lWy, -1);
+    drawHand(rWx, rWy, 1);
+
+    /* neck, halo, head */
+    s.push('<rect x="' + (headCx - 19) + '" y="' + (headCy + headR - 14) + '" width="38" height="36" rx="9" fill="url(#rvlHead)" stroke="' + skinLine + '" stroke-width="2"/>');
+    if(plan.halo){
+      s.push('<circle cx="' + headCx + '" cy="' + headCy + '" r="' + (headR + 24) + '" fill="none" stroke="' + spot + '" stroke-opacity="0.3" stroke-width="3"/>');
+      s.push('<circle cx="' + headCx + '" cy="' + headCy + '" r="' + (headR + 33) + '" fill="none" stroke="' + spot + '" stroke-opacity="0.14" stroke-width="2"/>');
     }
-    s.push('<circle cx="270" cy="' + (headY - 8) + '" r="' + eyeR + '" fill="#191922"/>');
-    s.push('<circle cx="330" cy="' + (headY - 8) + '" r="' + eyeR + '" fill="#191922"/>');
-    s.push('<circle cx="' + (270 + gazeDx + Math.round(eyeR * 0.3)) + '" cy="' + (headY - 10 + gazeDy) + '" r="' + Math.max(2, Math.round(eyeR * 0.32)) + '" fill="#fff" opacity="0.9"/>');
-    s.push('<circle cx="' + (330 + gazeDx + Math.round(eyeR * 0.3)) + '" cy="' + (headY - 10 + gazeDy) + '" r="' + Math.max(2, Math.round(eyeR * 0.32)) + '" fill="#fff" opacity="0.9"/>');
-    var browTilt = sad ? 7 : afraid ? -6 : 0;
-    var browTilt2 = plan.browAsym ? browTilt + 9 : browTilt;
-    s.push('<rect x="252" y="' + (headY - 30) + '" width="34" height="5" rx="2.5" fill="' + shadeHex(skin, -0.5) + '" transform="rotate(' + browTilt + ' 269 ' + (headY - 28) + ')"/>');
-    s.push('<rect x="314" y="' + (headY - 30) + '" width="34" height="5" rx="2.5" fill="' + shadeHex(skin, -0.5) + '" transform="rotate(' + (-browTilt2) + ' 331 ' + (headY - 28) + ')"/>');
-    s.push('<circle cx="252" cy="' + (headY + 22) + '" r="15" fill="' + mixHex(skin, "#e0736f", 0.4) + '" opacity="0.5"/>');
-    s.push('<circle cx="348" cy="' + (headY + 22) + '" r="15" fill="' + mixHex(skin, "#e0736f", 0.4) + '" opacity="0.5"/>');
-    var mouthY = headY + 42, mouthHalf = tinyMouth ? 5 : 15;
-    if(glad) s.push('<path d="M ' + (300 - mouthHalf) + ' ' + mouthY + ' Q 300 ' + (mouthY + (tinyMouth ? 5 : 12)) + ' ' + (300 + mouthHalf) + ' ' + mouthY + '" stroke="' + shadeHex(skin, -0.55) + '" stroke-width="5" fill="none" stroke-linecap="round"/>');
-    else if(sad) s.push('<path d="M ' + (300 - mouthHalf) + ' ' + (mouthY + 4) + ' Q 300 ' + (mouthY - (tinyMouth ? 4 : 9)) + ' ' + (300 + mouthHalf) + ' ' + (mouthY + 4) + '" stroke="' + shadeHex(skin, -0.55) + '" stroke-width="5" fill="none" stroke-linecap="round"/>');
-    else if(afraid) s.push('<ellipse cx="300" cy="' + (mouthY + 2) + '" rx="' + Math.max(4, mouthHalf - 4) + '" ry="' + (tinyMouth ? 4 : 8) + '" fill="' + shadeHex(skin, -0.55) + '"/>');
-    else s.push('<rect x="' + (300 - mouthHalf) + '" y="' + mouthY + '" width="' + (mouthHalf * 2) + '" height="5" rx="2.5" fill="' + shadeHex(skin, -0.55) + '"/>');
+    var headTilt = hunched ? 8 : (plan.upright ? 0 : 2);
+    s.push('<g transform="rotate(' + (turn < 0 ? -headTilt : headTilt) + ' ' + headCx + ' ' + headCy + ')">');
+    s.push('<ellipse cx="' + headCx + '" cy="' + headCy + '" rx="' + Math.round(headR * 0.88) + '" ry="' + headR + '" fill="url(#rvlHead)" stroke="' + skinLine + '" stroke-width="2.5"/>');
+    s.push('<path d="M ' + (headCx - Math.round(headR * 0.86)) + ' ' + (headCy - Math.round(headR * 0.16))
+      + ' Q ' + headCx + ' ' + (headCy - Math.round(headR * 1.26)) + ' ' + (headCx + Math.round(headR * 0.86)) + ' ' + (headCy - Math.round(headR * 0.16))
+      + ' Q ' + (headCx + Math.round(headR * 0.48)) + ' ' + (headCy - Math.round(headR * 0.6)) + ' ' + headCx + ' ' + (headCy - Math.round(headR * 0.56))
+      + ' Q ' + (headCx - Math.round(headR * 0.48)) + ' ' + (headCy - Math.round(headR * 0.6)) + ' ' + (headCx - Math.round(headR * 0.86)) + ' ' + (headCy - Math.round(headR * 0.16))
+      + ' Z" fill="' + shadeHex(base, -0.55) + '"/>');
+    s.push('<ellipse cx="' + (headCx + shadeSide * Math.round(headR * 0.45)) + '" cy="' + headCy + '" rx="' + Math.round(headR * 0.5) + '" ry="' + Math.round(headR * 0.92) + '" fill="#000" opacity="0.10"/>');
+    var exOff = 17 + eyeEmph * 2;
+    var eyeRx = 5.5 + eyeEmph * 2.2 + (afraid ? 1 : 0);
+    var eyeRy = 3.2 + eyeEmph * 1.4 + (afraid ? 1.6 : 0);
+    var eyeY = headCy - 4;
+    var gzx = gazeShiftX + (lockTheme ? -2 : 0) + turn * 2;
+    var gzy = gazeShiftY + (lockTheme ? -1 : 0);
+    s.push('<ellipse cx="' + (headCx - exOff + turn * 2) + '" cy="' + eyeY + '" rx="' + eyeRx + '" ry="' + eyeRy + '" fill="#191720"/>');
+    s.push('<ellipse cx="' + (headCx + exOff + turn * 2) + '" cy="' + eyeY + '" rx="' + eyeRx + '" ry="' + eyeRy + '" fill="#191720"/>');
+    s.push('<circle cx="' + (headCx - exOff + turn * 2 + Math.round(gzx * 0.9)) + '" cy="' + (eyeY - 1 + gzy) + '" r="1.7" fill="#f5f3fa" opacity="0.9"/>');
+    s.push('<circle cx="' + (headCx + exOff + turn * 2 + Math.round(gzx * 0.9)) + '" cy="' + (eyeY - 1 + gzy) + '" r="1.7" fill="#f5f3fa" opacity="0.9"/>');
+    if(plan.gazeY > 0){
+      s.push('<rect x="' + (headCx - exOff + turn * 2 - eyeRx - 1) + '" y="' + (eyeY - eyeRy - 1) + '" width="' + (eyeRx * 2 + 2) + '" height="' + eyeRy + '" fill="' + skin + '"/>');
+      s.push('<rect x="' + (headCx + exOff + turn * 2 - eyeRx - 1) + '" y="' + (eyeY - eyeRy - 1) + '" width="' + (eyeRx * 2 + 2) + '" height="' + eyeRy + '" fill="' + skin + '"/>');
+      s.push('<path d="M ' + (headCx - exOff + turn * 2 - eyeRx) + ' ' + (eyeY - 1) + ' h ' + (eyeRx * 2) + ' M ' + (headCx + exOff + turn * 2 - eyeRx) + ' ' + (eyeY - 1) + ' h ' + (eyeRx * 2) + '" stroke="' + skinLine + '" stroke-width="1.6"/>');
+    }
+    var browTilt = sad ? 8 : afraid ? -7 : 2;
+    var browTilt2 = plan.browAsym ? browTilt + 10 : browTilt;
+    var browLen = Math.round(eyeRx * 2 + 8);
+    s.push('<path d="M ' + (headCx - exOff + turn * 2 - Math.round(browLen / 2)) + ' ' + (eyeY - eyeRy - 9) + ' h ' + browLen + '" stroke="' + skinLine + '" stroke-width="2.6" stroke-linecap="round" transform="rotate(' + browTilt + ' ' + (headCx - exOff + turn * 2) + ' ' + (eyeY - eyeRy - 9) + ')"/>');
+    s.push('<path d="M ' + (headCx + exOff + turn * 2 - Math.round(browLen / 2)) + ' ' + (eyeY - eyeRy - 9) + ' h ' + browLen + '" stroke="' + skinLine + '" stroke-width="2.6" stroke-linecap="round" transform="rotate(' + (-browTilt2) + ' ' + (headCx + exOff + turn * 2) + ' ' + (eyeY - eyeRy - 9) + ')"/>');
+    s.push('<path d="M ' + (headCx + turn * 3) + ' ' + (headCy + 2) + ' q ' + (turn * 4 + 2) + ' 8 0 13" stroke="' + skinLine + '" stroke-width="2" fill="none" stroke-linecap="round"/>');
+    var mouthY = headCy + 25, mouthHalf = tinyMouth ? 4 : 7;
+    var mouthCol = shadeHex(skin, -0.55);
+    if(glad) s.push('<path d="M ' + (headCx - mouthHalf + turn * 2) + ' ' + mouthY + ' q ' + mouthHalf + ' ' + (tinyMouth ? 3 : 5) + ' ' + (mouthHalf * 2) + ' 0" stroke="' + mouthCol + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>');
+    else if(sad) s.push('<path d="M ' + (headCx - mouthHalf + turn * 2) + ' ' + (mouthY + 2) + ' q ' + mouthHalf + ' ' + (tinyMouth ? -3 : -5) + ' ' + (mouthHalf * 2) + ' 0" stroke="' + mouthCol + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>');
+    else if(afraid) s.push('<ellipse cx="' + (headCx + turn * 2) + '" cy="' + (mouthY + 1) + '" rx="' + Math.max(2.5, mouthHalf - 2) + '" ry="' + (tinyMouth ? 2.5 : 3.5) + '" fill="' + mouthCol + '"/>');
+    else s.push('<path d="M ' + (headCx - mouthHalf + turn * 2) + ' ' + mouthY + ' h ' + (mouthHalf * 2) + '" stroke="' + mouthCol + '" stroke-width="2.6" stroke-linecap="round"/>');
     s.push('</g>');
-    var chestFill = plan.chest.gold ? "#6e5417" : "#0d0d15";
-    var chestGlow = plan.chest.gold ? "#e8c15a" : spot;
-    if(plan.chest.type === "lock"){
-      s.push('<g><rect x="274" y="450" width="52" height="52" rx="10" fill="' + chestFill + '" stroke="rgba(0,0,0,0.6)" stroke-width="2"/>');
-      s.push('<circle cx="300" cy="470" r="7" fill="' + chestGlow + '" opacity="0.8"/>');
-      s.push('<rect x="297" y="472" width="6" height="16" rx="3" fill="' + chestGlow + '" opacity="0.8"/></g>');
-    } else if(plan.chest.type === "eye"){
-      s.push('<ellipse cx="300" cy="470" rx="27" ry="16" fill="' + chestFill + '" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>');
-      s.push('<circle cx="300" cy="470" r="6.5" fill="' + chestGlow + '" opacity="0.85"/>');
-    } else if(plan.chest.type === "window"){
-      s.push('<g><rect x="276" y="448" width="48" height="48" rx="8" fill="' + chestFill + '" stroke="rgba(0,0,0,0.6)" stroke-width="2"/>');
-      s.push('<rect x="282" y="454" width="36" height="36" rx="4" fill="' + chestGlow + '" opacity="0.22"/>');
-      s.push('<path d="M 292 450 V 494 M 308 450 V 494" stroke="' + chestFill + '" stroke-width="5"/></g>');
-    } else if(plan.chest.type === "spiral"){
-      s.push('<circle cx="300" cy="470" r="20" fill="' + chestFill + '" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>');
-      s.push('<path d="M 300 470 a 5 5 0 0 1 5 5 a 9 9 0 0 1 -13 4 a 12 12 0 0 1 3 -18" stroke="' + chestGlow + '" stroke-width="2.5" fill="none" opacity="0.85"/>');
-    } else if(plan.chest.type === "orb"){
-      s.push('<circle cx="300" cy="472" r="21" fill="' + chestFill + '" stroke="rgba(255,255,255,0.09)" stroke-width="2"/>');
-      if(plan.chest.gold) s.push('<circle cx="300" cy="472" r="9" fill="' + chestGlow + '" opacity="0.7"/>');
+    /* worn medallion: the guarded thing, integrated into the garment */
+    if(plan.chest.type !== "none"){
+      var medY = 428, medR = 24;
+      var medGlow = plan.chest.gold ? "#e8c15a" : spot;
+      var medFace = plan.chest.gold ? mixHex(shadeHex(base, -0.28), "#e8c15a", 0.3) : shadeHex(base, -0.28);
+      s.push('<path d="M ' + (cx - 50) + ' ' + (lShY + 8) + ' Q ' + cx + ' ' + (medY - medR - 10) + ' ' + (cx + 50) + ' ' + (rShY + 8) + '" stroke="' + shadeHex(base, -0.62) + '" stroke-width="2.5" fill="none" opacity="0.8"/>');
+      if(plan.chest.gold) s.push('<circle cx="' + cx + '" cy="' + medY + '" r="' + (medR + 9) + '" fill="none" stroke="' + medGlow + '" stroke-opacity="0.18" stroke-width="6"/>');
+      s.push('<circle cx="' + cx + '" cy="' + medY + '" r="' + (medR + 3) + '" fill="' + shadeHex(base, -0.5) + '" stroke="' + shadeHex(base, -0.68) + '" stroke-width="2"/>');
+      s.push('<circle cx="' + cx + '" cy="' + medY + '" r="' + medR + '" fill="' + medFace + '"/>');
+      if(plan.chest.type === "lock"){
+        s.push('<circle cx="' + cx + '" cy="' + (medY - 4) + '" r="5.5" fill="none" stroke="' + medGlow + '" stroke-width="2.5" opacity="0.85"/>');
+        s.push('<path d="M ' + cx + ' ' + (medY + 1) + ' V ' + (medY + 12) + '" stroke="' + medGlow + '" stroke-width="3" stroke-linecap="round" opacity="0.85"/>');
+      } else if(plan.chest.type === "eye"){
+        s.push('<ellipse cx="' + cx + '" cy="' + medY + '" rx="12" ry="7" fill="none" stroke="' + medGlow + '" stroke-width="2.2" opacity="0.85"/>');
+        s.push('<circle cx="' + cx + '" cy="' + medY + '" r="3" fill="' + medGlow + '" opacity="0.85"/>');
+      } else if(plan.chest.type === "window"){
+        s.push('<path d="M ' + (cx - 8) + ' ' + (medY - 11) + ' V ' + (medY + 11) + ' M ' + cx + ' ' + (medY - 12) + ' V ' + (medY + 12) + ' M ' + (cx + 8) + ' ' + (medY - 11) + ' V ' + (medY + 11) + '" stroke="' + medGlow + '" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>');
+      } else if(plan.chest.type === "spiral"){
+        s.push('<path d="M ' + cx + ' ' + medY + ' a 4 4 0 0 1 4 4 a 8 8 0 0 1 -12 3 a 11 11 0 0 1 4 -16" stroke="' + medGlow + '" stroke-width="2.2" fill="none" opacity="0.85"/>');
+      } else {
+        s.push('<circle cx="' + cx + '" cy="' + medY + '" r="7" fill="' + medGlow + '" opacity="' + (plan.chest.gold ? 0.75 : 0.4) + '"/>');
+      }
     }
-    var hx = 300 + torsoRx + 24, hy = handY, m;
-    var motifCount = 4 + (isAnim ? 1 : 0);
-    for(m = 0; m < motifCount; m++){
-      var dist = 62 + m * 46 + rng() * 20;
-      var ang = -0.45 - m * 0.4 - rng() * 0.22;
-      var mx = Math.round(hx + Math.cos(ang) * dist * 0.8);
-      var my = Math.round(hy + Math.sin(ang) * dist * 1.15);
-      if(mx > 572) mx = 572 - Math.round(rng() * 40);
-      if(movement || isAnim){
-        s.push('<circle cx="' + (mx - 13) + '" cy="' + (my + 6) + '" r="5" fill="' + accent + '" opacity="0.2"/>');
-        s.push('<circle cx="' + (mx - 25) + '" cy="' + (my + 11) + '" r="4" fill="' + accent + '" opacity="0.1"/>');
-      }
+
+    /* quiet emanation from the acting hand */
+    var m, px = plan.handLift ? rWx : rWx + 14, py = (plan.handLift ? rWy : rWy) - Math.round(24 * hs);
+    if(lightTheme) s.push('<circle cx="' + px + '" cy="' + (py + 14) + '" r="' + Math.round(30 * hs) + '" fill="' + spot + '" opacity="0.16"/>');
+    var emCount = 3 + (isAnim ? 1 : 0);
+    for(m = 0; m < emCount; m++){
+      var ex2 = px + Math.round((rng() - 0.35) * 44) + m * 7;
+      var ey2 = py - 22 - m * 34 - Math.round(rng() * 14);
+      var eop = Math.max(0.08, 0.3 - m * 0.07);
       if(qTheme){
-        s.push('<g stroke="' + accent + '" stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0.9">');
-        s.push('<path d="M ' + (mx - 8) + ' ' + (my - 8) + ' a 9 9 0 1 1 12 9 q -4 3 -4 8"/></g>');
-        s.push('<circle cx="' + mx + '" cy="' + (my + 16) + '" r="3" fill="' + accent + '" opacity="0.9"/>');
+        s.push('<path d="M ' + ex2 + ' ' + (ey2 + 14) + ' q -8 -10 0 -18 q 8 -8 2 -15" stroke="' + accent + '" stroke-width="2" fill="none" opacity="' + eop.toFixed(2) + '" stroke-linecap="round"/>');
+        s.push('<circle cx="' + ex2 + '" cy="' + (ey2 + 20) + '" r="1.6" fill="' + accent + '" opacity="' + eop.toFixed(2) + '"/>');
       } else if(lightTheme){
-        s.push('<circle cx="' + mx + '" cy="' + my + '" r="13" fill="' + spot + '" opacity="0.25"/>');
-        s.push('<circle cx="' + mx + '" cy="' + my + '" r="6" fill="' + spot + '" opacity="0.95"/>');
+        s.push('<circle cx="' + ex2 + '" cy="' + ey2 + '" r="' + Math.max(3, 9 - m * 2) + '" fill="' + spot + '" opacity="' + (eop + 0.1).toFixed(2) + '"/>');
       } else if(d.power){
-        s.push('<circle cx="' + mx + '" cy="' + my + '" r="11" fill="' + accent + '" opacity="0.22"/>');
-        s.push('<circle cx="' + mx + '" cy="' + my + '" r="5.5" fill="' + accent + '" opacity="0.9"/>');
+        s.push('<circle cx="' + ex2 + '" cy="' + ey2 + '" r="' + Math.max(2.5, 5.5 - m) + '" fill="' + accent + '" opacity="' + (eop + 0.12).toFixed(2) + '"/>');
       }
+    }
+    if(movement){
+      s.push('<path d="M ' + (cx - 170) + ' 700 q 70 -14 140 -6" stroke="' + accent + '" stroke-width="2" fill="none" opacity="0.14" stroke-linecap="round"/>');
+      s.push('<path d="M ' + (cx - 140) + ' 716 q 60 -10 120 -4" stroke="' + accent + '" stroke-width="2" fill="none" opacity="0.09" stroke-linecap="round"/>');
     }
     s.push('</g>');
     if(plan.signature){
