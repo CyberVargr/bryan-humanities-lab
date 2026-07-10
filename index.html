@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>Big Feelings, Big Shapes — Bryan Humanities Lab</title>
+<style>
+  :root{
+    --bg-0:#07070c;
+    --bg-1:#0d0d16;
+    --panel:rgba(255,255,255,0.045);
+    --panel-strong:rgba(255,255,255,0.07);
+    --panel-border:rgba(255,255,255,0.09);
+    --text-0:#f5f3fa;
+    --text-1:#bcb9cb;
+    --text-2:#847f98;
+    --violet:#9b7bff;
+    --amber:#f2b84b;
+    --cyan:#57d9e0;
+    --rose:#ef6f8e;
+    --radius-lg:22px;
+    --radius-md:14px;
+    --radius-sm:9px;
+    --card-accent:#9b7bff;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg-0);
+    color:var(--text-0);
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background:
+      radial-gradient(60% 45% at 12% 8%, rgba(155,123,255,0.16), transparent 60%),
+      radial-gradient(50% 40% at 90% 12%, rgba(87,217,224,0.12), transparent 60%),
+      radial-gradient(60% 50% at 50% 100%, rgba(242,184,75,0.08), transparent 60%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1));
+  }
+
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    opacity:0.5;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 42px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 42px);
+  }
+
+  .app-shell{ position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; }
+
+  /* ---------- Header ---------- */
+  .top-bar{
+    position:sticky; top:0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+    padding:1rem 1.5rem;
+    background:rgba(9,9,15,0.72);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--panel-border);
+  }
+  .brand{ display:flex; align-items:center; gap:.6rem; }
+  .brand-mark{ color:var(--violet); font-size:1.3rem; }
+  .brand-text{ font-weight:700; letter-spacing:.02em; font-size:1.05rem; }
+  .top-bar-actions{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font:inherit; cursor:pointer; border-radius:999px; padding:.6rem 1.25rem;
+    border:1px solid var(--panel-border); background:var(--panel); color:var(--text-0);
+    transition:transform .15s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{ transform:translateY(-1px); background:var(--panel-strong); }
+  .btn:active{ transform:translateY(0); }
+  .btn-primary{
+    background:linear-gradient(120deg, var(--violet), var(--cyan));
+    border:none; color:#0a0a12; font-weight:700;
+  }
+  .btn-primary:hover{ filter:brightness(1.08); }
+  .btn-secondary{ background:transparent; border:1px solid rgba(255,255,255,0.18); }
+  .btn-ghost{ background:transparent; border:1px solid transparent; color:var(--text-1); font-size:.9rem; padding:.5rem 1rem; }
+  .btn-ghost:hover{ color:var(--text-0); border-color:var(--panel-border); }
+  .btn-outline{ background:transparent; border:1px solid var(--violet); color:var(--violet); font-size:.85rem; padding:.5rem 1rem; }
+  .btn-outline[aria-pressed="true"]{ background:var(--violet); color:#0a0a12; }
+  .btn-danger{ color:var(--rose); }
+  .btn-danger:hover{ border-color:var(--rose); }
+  .btn:disabled{ opacity:.35; cursor:not-allowed; transform:none; }
+  .btn-lg{ padding:.9rem 1.9rem; font-size:1rem; }
+  .btn[hidden]{ display:none; }
+
+  /* ---------- Step track ---------- */
+  .step-track{
+    display:flex; align-items:center; justify-content:center; gap:.4rem;
+    padding:.9rem 1rem; overflow-x:auto;
+    border-bottom:1px solid var(--panel-border);
+    background:rgba(9,9,15,0.4);
+  }
+  .step-dot{
+    flex:0 0 auto;
+    width:30px; height:30px; border-radius:50%;
+    border:1px solid var(--panel-border); background:var(--panel);
+    color:var(--text-2); font-size:.8rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all .2s ease;
+  }
+  .step-dot.done{ background:rgba(155,123,255,0.18); border-color:rgba(155,123,255,0.4); color:var(--violet); }
+  .step-dot.active{ background:linear-gradient(120deg, var(--violet), var(--cyan)); color:#0a0a12; border-color:transparent; font-weight:700; }
+  .step-connector{ width:14px; height:1px; background:var(--panel-border); flex:0 0 auto; }
+
+  /* ---------- Stage ---------- */
+  .stage{ flex:1; padding:2.2rem 1.25rem 3rem; }
+  .stage-inner{ max-width:900px; margin:0 auto; }
+  .screen{ display:none; }
+  .screen.active{ display:block; animation:fadeIn .4s ease; }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--panel-border);
+    backdrop-filter:blur(16px);
+    border-radius:var(--radius-lg);
+    padding:2rem;
+    margin-bottom:1.5rem;
+  }
+
+  .eyebrow{ text-transform:uppercase; letter-spacing:.14em; font-size:.78rem; color:var(--cyan); font-weight:600; margin:0 0 .6rem; }
+  h1.hero-title{ font-size:clamp(2rem, 5vw, 3.2rem); margin:.2rem 0 .4rem; line-height:1.05; }
+  .hero-subtitle{ font-size:1.15rem; color:var(--text-1); max-width:640px; margin:0 0 1.6rem; }
+  h2.section-title{ font-size:clamp(1.4rem, 3vw, 1.9rem); margin:0 0 .4rem; }
+  .section-lede{ color:var(--text-1); margin:0 0 1.5rem; max-width:680px; }
+
+  .hook-quote{
+    font-size:clamp(1.2rem, 2.6vw, 1.6rem);
+    font-style:italic;
+    color:var(--text-0);
+    border-left:3px solid var(--amber);
+    padding:.2rem 0 .2rem 1.2rem;
+    margin:1.4rem 0 1.6rem;
+  }
+  .mission-text{ color:var(--text-1); line-height:1.7; font-size:1.02rem; }
+  .mission-text strong{ color:var(--text-0); }
+
+  /* ---------- Cards grids (lens / shape) ---------- */
+  .card-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:1rem; margin:1.5rem 0; }
+  .pick-card{
+    background:var(--panel); border:1px solid var(--panel-border); border-radius:var(--radius-md);
+    padding:1.2rem 1rem; text-align:center; cursor:pointer; color:var(--text-0);
+    transition:all .18s ease; display:flex; flex-direction:column; align-items:center; gap:.5rem;
+  }
+  .pick-card:hover{ border-color:rgba(155,123,255,0.5); transform:translateY(-2px); }
+  .pick-card.selected{ border-color:var(--violet); background:rgba(155,123,255,0.12); box-shadow:0 0 0 1px rgba(155,123,255,0.4) inset; }
+  .pick-icon{ font-size:2rem; }
+  .pick-label{ font-weight:600; font-size:.95rem; }
+  .pick-meaning{ font-size:.8rem; color:var(--text-2); }
+
+  .response-panel{
+    margin-top:1rem; padding:1.1rem 1.3rem; border-radius:var(--radius-md);
+    background:rgba(87,217,224,0.06); border:1px solid rgba(87,217,224,0.25);
+    color:var(--text-0); font-size:1.02rem; opacity:0; max-height:0; overflow:hidden;
+    transition:opacity .3s ease;
+  }
+  .response-panel.visible{ opacity:1; max-height:400px; padding:1.1rem 1.3rem; }
+
+  /* ---------- Shape lab visuals ---------- */
+  .shape-visual{ position:relative; height:92px; display:flex; align-items:center; justify-content:center; width:100%; }
+  .shape-emoji{ position:relative; z-index:1; line-height:1; }
+  .pick-card[data-shape="hands"] .shape-emoji{ font-size:3.6rem; }
+  .pick-card[data-shape="mouth"] .shape-emoji{ font-size:1rem; }
+  .pick-card[data-shape="feet"] .shape-emoji{ font-size:2.8rem; }
+  .pick-card[data-shape="eyes"] .shape-emoji{ font-size:3.2rem; }
+  .pick-card[data-shape="shadow"] .shape-emoji{ font-size:1.3rem; }
+  .pick-card[data-shape="round"] .shape-emoji{ font-size:3.4rem; }
+  .pick-card[data-shape="shadow"] .shape-visual::before{
+    content:""; position:absolute; width:120px; height:70px; border-radius:50%;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,0.6), transparent 72%);
+    filter:blur(4px); top:6px;
+  }
+  .pick-card[data-shape="round"] .shape-visual::before{
+    content:""; position:absolute; width:80px; height:80px; border-radius:50%;
+    background:radial-gradient(circle, rgba(242,184,75,0.25), transparent 70%);
+  }
+  .pick-card[data-shape="hands"] .shape-visual::before,
+  .pick-card[data-shape="eyes"] .shape-visual::before{
+    content:""; position:absolute; width:110px; height:110px; border-radius:50%;
+    background:radial-gradient(circle, rgba(155,123,255,0.2), transparent 70%);
+  }
+
+  /* ---------- Story panels ---------- */
+  .story-panel{
+    background:linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+    border:1px solid var(--panel-border); border-radius:var(--radius-lg);
+    padding:2rem 2.2rem; margin-bottom:1.6rem;
+  }
+  .story-kicker{ color:var(--amber); text-transform:uppercase; letter-spacing:.12em; font-size:.75rem; font-weight:700; margin-bottom:.3rem; }
+  .story-title{ font-size:1.5rem; margin:0 0 1rem; }
+  .story-panel p{ color:var(--text-1); line-height:1.85; font-size:1.04rem; margin:0 0 1rem; }
+  .story-panel p:last-child{ margin-bottom:0; }
+  .story-panel .story-line{ color:var(--text-0); font-style:italic; }
+
+  /* ---------- Prompt blocks ---------- */
+  .prompt-block{ margin-bottom:1.4rem; }
+  .prompt-block label{ display:block; font-weight:600; margin-bottom:.55rem; color:var(--text-0); font-size:1rem; }
+  .input-row{ display:flex; gap:.6rem; align-items:flex-start; }
+  textarea, input[type="text"]{
+    font:inherit; width:100%; resize:vertical;
+    background:rgba(255,255,255,0.03); border:1px solid var(--panel-border); border-radius:var(--radius-sm);
+    color:var(--text-0); padding:.85rem 1rem; line-height:1.55;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  textarea::placeholder, input::placeholder{ color:var(--text-2); }
+  textarea:focus, input:focus{ outline:none; border-color:var(--violet); background:rgba(255,255,255,0.05); }
+
+  .mic-btn{
+    flex:0 0 auto; width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--panel-border); background:var(--panel); color:var(--text-1);
+    cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center;
+    transition:all .15s ease;
+  }
+  .mic-btn:hover{ border-color:var(--cyan); color:var(--cyan); }
+  .mic-btn.listening{ background:var(--rose); color:#160b0e; border-color:var(--rose); animation:pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(239,111,142,0.5);} 50%{ box-shadow:0 0 0 8px rgba(239,111,142,0);} }
+  body.no-speech .mic-btn{ display:none; }
+
+  /* ---------- Anime bridge list ---------- */
+  .bridge-list{ list-style:none; margin:0 0 1.6rem; padding:0; display:flex; flex-direction:column; gap:.8rem; }
+  .bridge-list li{
+    padding:.9rem 1.1rem; border-radius:var(--radius-sm); background:rgba(255,255,255,0.03);
+    border-left:3px solid var(--cyan); color:var(--text-1); line-height:1.6;
+  }
+  .bridge-list li strong{ color:var(--text-0); }
+
+  /* ---------- Poetry forge ---------- */
+  .starter-row{ display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+  .starter-chip{
+    border-radius:999px; border:1px dashed rgba(255,255,255,0.22); background:rgba(255,255,255,0.03);
+    color:var(--text-1); padding:.45rem 1rem; font-size:.88rem; cursor:pointer; transition:all .15s ease;
+  }
+  .starter-chip:hover{ border-color:var(--amber); color:var(--amber); border-style:solid; }
+  #poemText{ min-height:170px; font-size:1.05rem; }
+
+  /* ---------- Final character card ---------- */
+  .card-builder{ display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:start; }
+  @media (max-width:820px){ .card-builder{ grid-template-columns:1fr; } }
+  .field-group{ margin-bottom:1.1rem; }
+  .field-group label{ display:block; font-size:.85rem; color:var(--text-1); margin-bottom:.4rem; text-transform:uppercase; letter-spacing:.06em; }
+
+  .card-preview{
+    position:sticky; top:110px;
+    border-radius:var(--radius-lg); padding:2rem; overflow:hidden;
+    background:linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border:1px solid var(--panel-border);
+  }
+  .card-preview::before{
+    content:""; position:absolute; inset:-30% -10% auto -10%; height:220px;
+    background:radial-gradient(circle, var(--card-accent) 0%, transparent 70%);
+    opacity:.32; filter:blur(14px); pointer-events:none;
+  }
+  .card-preview-motif{ position:absolute; top:16px; right:20px; font-size:2.6rem; opacity:.55; }
+  .card-preview-name{ font-size:1.7rem; font-weight:700; position:relative; margin:0 0 .2rem; }
+  .card-preview-tag{
+    display:inline-block; padding:.3rem .8rem; border-radius:999px; font-size:.82rem;
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); position:relative;
+  }
+  .card-stats{ display:grid; grid-template-columns:1fr 1fr; gap:.9rem 1.4rem; margin-top:1.4rem; position:relative; }
+  .card-stat-label{ font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-2); margin-bottom:.15rem; }
+  .card-stat-value{ font-size:.98rem; color:var(--text-0); }
+  .card-quote{
+    margin-top:1.4rem; font-style:italic; color:var(--text-1);
+    border-left:3px solid var(--card-accent); padding-left:1rem; position:relative;
+  }
+  .card-description{ margin-top:1rem; color:var(--text-1); font-size:.95rem; position:relative; }
+
+  /* ---------- Teacher / review ---------- */
+  .review-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:1rem; margin-top:1.4rem; }
+  .review-block{ background:rgba(255,255,255,0.03); border:1px solid var(--panel-border); border-radius:var(--radius-sm); padding:1rem 1.2rem; }
+  .review-block h4{ margin:0 0 .4rem; color:var(--amber); font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; }
+  .review-block p{ margin:0; color:var(--text-1); white-space:pre-wrap; line-height:1.55; font-size:.94rem; }
+  .review-actions{ display:flex; gap:.75rem; flex-wrap:wrap; margin:1.4rem 0; }
+  #rawJsonBlock{ margin-top:1.4rem; }
+  #rawJsonBlock summary{ cursor:pointer; color:var(--text-2); font-size:.85rem; }
+  #rawJsonView{ margin-top:.7rem; min-height:180px; font-family:ui-monospace,Consolas,monospace; font-size:.82rem; }
+  body:not(.teacher-mode) #rawJsonBlock{ display:none; }
+  .teacher-banner{ display:none; align-items:center; gap:.5rem; padding:.6rem 1rem; border-radius:var(--radius-sm); background:rgba(242,184,75,0.12); border:1px solid rgba(242,184,75,0.35); color:var(--amber); font-size:.85rem; margin-bottom:1.2rem; }
+  body.teacher-mode .teacher-banner{ display:flex; }
+
+  /* ---------- Callouts, lens echoes, epilogue card ---------- */
+  .discuss-callout{
+    display:flex; gap:.7rem; align-items:flex-start;
+    margin:1.6rem 0 0; padding:1rem 1.2rem;
+    border-radius:var(--radius-md);
+    background:rgba(242,184,75,0.08);
+    border:1px solid rgba(242,184,75,0.35);
+    color:var(--text-1); line-height:1.65; font-size:.97rem;
+  }
+  .discuss-callout p{ margin:0; }
+  .discuss-callout strong{
+    display:block; margin-bottom:.25rem;
+    color:var(--amber); text-transform:uppercase; letter-spacing:.08em; font-size:.78rem;
+  }
+  .discuss-icon{ font-size:1.2rem; line-height:1.4; }
+
+  .insight-callout{
+    margin:1.6rem 0 0; padding:1rem 1.2rem;
+    border-radius:var(--radius-md);
+    background:rgba(87,217,224,0.07);
+    border:1px solid rgba(87,217,224,0.3);
+    color:var(--text-0); line-height:1.65; font-size:1rem;
+  }
+  .insight-callout strong{ color:var(--cyan); }
+
+  .lens-echo{ color:var(--cyan); font-style:italic; line-height:1.6; margin:0 0 1.5rem; }
+  .lens-echo:empty{ display:none; }
+
+  .card-preview.card-final{ position:static; max-width:560px; margin:0 0 1.8rem; }
+  .review-heading{ margin:2.2rem 0 .8rem; font-size:1.25rem; }
+
+  /* ---------- Final reveal ---------- */
+  .reveal-grid{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,6fr); gap:1.6rem; align-items:start; margin-bottom:2.2rem; }
+  @media (max-width:860px){ .reveal-grid{ grid-template-columns:1fr; } }
+  .art-frame{
+    position:relative; aspect-ratio:3/4; border-radius:var(--radius-lg); overflow:hidden;
+    border:1px solid var(--panel-border);
+    background:linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+  }
+  .art-state{
+    position:absolute; inset:0; display:flex; flex-direction:column; gap:.9rem;
+    align-items:center; justify-content:center; text-align:center;
+    color:var(--text-1); padding:1.5rem; line-height:1.6;
+  }
+  .art-state[hidden]{ display:none; }
+  .art-state-icon{ font-size:2.6rem; }
+  .art-spinner{
+    width:40px; height:40px; border-radius:50%;
+    border:3px solid rgba(255,255,255,0.15); border-top-color:var(--violet);
+    animation:artspin .9s linear infinite;
+  }
+  @keyframes artspin{ to{ transform:rotate(360deg); } }
+  #artImage{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #artImage[hidden]{ display:none; }
+  .art-svg-host{ position:absolute; inset:0; }
+  .art-svg-host[hidden]{ display:none; }
+  .art-svg-host svg{ width:100%; height:100%; display:block; }
+  .art-error-banner{
+    position:absolute; top:10px; left:10px; right:10px; z-index:2;
+    padding:.55rem .9rem; border-radius:var(--radius-sm);
+    background:rgba(20,20,30,0.92); border:1px solid rgba(239,111,142,0.5);
+    color:var(--rose); font-size:.82rem; line-height:1.45;
+  }
+  .art-error-banner[hidden]{ display:none; }
+  .art-actions{ display:flex; gap:.7rem; flex-wrap:wrap; margin-top:1rem; }
+  .art-direction{ margin-top:.9rem; }
+  .art-direction summary{ cursor:pointer; color:var(--text-2); font-size:.85rem; }
+  .art-direction p{ color:var(--text-1); font-size:.88rem; line-height:1.65; margin:.6rem 0 0; }
+  .reveal-reading{
+    background:var(--panel); border:1px solid var(--panel-border);
+    border-radius:var(--radius-lg); padding:1.7rem 1.8rem;
+  }
+  .archetype-title{
+    font-size:clamp(1.4rem, 3vw, 1.85rem); margin:.15rem 0 1rem; line-height:1.2;
+    background:linear-gradient(120deg, var(--violet), var(--cyan));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .tarot-reading p{ color:var(--text-1); line-height:1.75; margin:0 0 .9rem; }
+  .contradiction-block{ border-left:3px solid var(--rose); padding:.2rem 0 .2rem 1rem; margin:1.3rem 0; }
+  .contradiction-block h4, .judgment-block h4, .evidence-block h4{
+    margin:0 0 .5rem; font-size:.76rem; text-transform:uppercase; letter-spacing:.1em; color:var(--amber);
+  }
+  .contradiction-block p{ margin:0; color:var(--text-0); font-style:italic; line-height:1.65; }
+  .judgment-block{ margin:1.4rem 0; }
+  .meter{ margin-bottom:.8rem; }
+  .meter-head{ display:flex; justify-content:space-between; font-size:.82rem; color:var(--text-1); margin-bottom:.3rem; }
+  .meter-head span:last-child{ color:var(--text-0); font-weight:600; }
+  .meter-track{ height:7px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden; }
+  .meter-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg, var(--violet), var(--cyan)); width:0; transition:width .7s ease; }
+  .judgment-block p{ color:var(--text-1); line-height:1.65; font-size:.94rem; margin:.75rem 0; }
+  .judgment-block p strong{ color:var(--text-0); }
+  .evidence-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.55rem; }
+  .evidence-list li{
+    font-size:.92rem; color:var(--text-1); line-height:1.6;
+    padding-left:1rem; border-left:2px solid rgba(155,123,255,0.45);
+  }
+
+  /* ---------- Footer nav ---------- */
+  .bottom-nav{
+    position:sticky; bottom:0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    padding:1rem 1.5rem;
+    background:rgba(9,9,15,0.78); backdrop-filter:blur(14px);
+    border-top:1px solid var(--panel-border);
+  }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:96px; transform:translate(-50%, 12px);
+    background:rgba(20,20,30,0.95); border:1px solid var(--violet); color:var(--text-0);
+    padding:.7rem 1.3rem; border-radius:999px; font-size:.9rem; letter-spacing:.02em;
+    opacity:0; pointer-events:none; transition:all .25s ease; z-index:100;
+    box-shadow:0 8px 30px rgba(0,0,0,0.4);
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  ::selection{ background:rgba(155,123,255,0.35); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  @media (max-width:600px){
+    .story-panel, .panel{ padding:1.4rem; }
+    .card-preview{ position:static; }
+    .top-bar{ padding:.8rem 1rem; }
+    .bottom-nav{ padding:.8rem 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-mark">◆</span>
+      <span class="brand-text">Big Feelings, Big Shapes</span>
+    </div>
+    <div class="top-bar-actions">
+      <button class="btn btn-ghost js-save" type="button">💾 Save</button>
+      <button class="btn btn-ghost js-export" type="button">⇩ Export JSON</button>
+      <button class="btn btn-ghost js-copy" type="button">⧉ Copy Summary</button>
+      <button class="btn btn-ghost btn-danger js-clear" type="button">Clear</button>
+      <button id="teacherToggleBtn" class="btn btn-outline" type="button" aria-pressed="false">Teacher Mode</button>
+    </div>
+  </header>
+
+  <nav class="step-track" id="stepTrack" aria-label="Lesson progress">
+    <button class="step-dot" data-step="0" title="1. Opening">1</button>
+    <span class="step-connector"></span>
+    <button class="step-dot" data-step="1" title="2. Choose Your Lens">2</button>
+    <span class="step-connector"></span>
+    <button class="step-dot" data-step="2" title="3. Story Scene 1">3</button>
+    <span class="step-connector"></span>
+    <button class="step-dot" data-step="3" title="4. Shape Lab">4</button>
+    <span class="step-connector"></span>
+    <button class="step-dot" data-step="4" title="5. Story Scene 2">5</button>
+    <span class="step-connector"></span>
+    <button class="step-dot" data-step="5" title="6. Anime Bridge">6</button>
+    <span class="step-connector"></span>
+    <button class="step-dot" data-step="6" title="7. Story Scene 3">7</button>
+    <span class="step-connector"></span>
+    <button class="step-dot" data-step="7" title="8. Poetry Forge">8</button>
+    <span class="step-connector"></span>
+    <button class="step-dot" data-step="8" title="9. Final Character Card">9</button>
+    <span class="step-connector"></span>
+    <button class="step-dot" data-step="9" title="10. Your Creation Has Taken Form">10</button>
+  </nav>
+
+  <main class="stage">
+    <div class="stage-inner">
+
+      <!-- 0: OPENING -->
+      <section class="screen" data-step="0">
+        <div class="panel">
+          <p class="eyebrow">Bryan Humanities Lab</p>
+          <h1 class="hero-title">Big Feelings, Big Shapes</h1>
+          <p class="hero-subtitle">How artists exaggerate reality to show what emotions really feel like.</p>
+
+          <blockquote class="hook-quote">"When something feels too big for normal words, what shape does it take?"</blockquote>
+
+          <div style="margin-top:1.8rem;">
+            <button class="btn btn-primary btn-lg" id="heroBeginBtn" type="button">Begin Lab</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1: CHOOSE YOUR LENS -->
+      <section class="screen" data-step="1">
+        <h2 class="section-title">Choose Your Lens</h2>
+        <p class="section-lede">Pick the path that pulls you in first. You'll still see everything else — this just decides where you start.</p>
+
+        <div class="card-grid">
+          <div class="pick-card" data-lens="animation" tabindex="0">
+            <span class="pick-icon">🎬</span>
+            <span class="pick-label">Animation</span>
+          </div>
+          <div class="pick-card" data-lens="character" tabindex="0">
+            <span class="pick-icon">🎭</span>
+            <span class="pick-label">Character Design</span>
+          </div>
+          <div class="pick-card" data-lens="emotion" tabindex="0">
+            <span class="pick-icon">💭</span>
+            <span class="pick-label">Emotion</span>
+          </div>
+          <div class="pick-card" data-lens="poetry" tabindex="0">
+            <span class="pick-icon">🖋️</span>
+            <span class="pick-label">Poetry</span>
+          </div>
+          <div class="pick-card" data-lens="strange" tabindex="0">
+            <span class="pick-icon">🌀</span>
+            <span class="pick-label">Strange Art</span>
+          </div>
+        </div>
+
+        <div class="response-panel" id="lensResponse" aria-live="polite"></div>
+      </section>
+
+      <!-- 2: STORY SCENE 1 -->
+      <section class="screen" data-step="2">
+        <h2 class="section-title">The Boy Who Drew People Too Big</h2>
+        <p class="section-lede">An original story written for this lab.</p>
+
+        <div class="story-panel">
+          <p class="story-kicker">Scene 1</p>
+          <h3 class="story-title">The Sketchbook</h3>
+          <p>Kai was sixteen, and he carried a black sketchbook everywhere.</p>
+          <p>On the train, he drew people quickly before they disappeared. A businessman with shoulders wider than the door. A tired student with a backpack as large as a refrigerator. An old woman with hands like folded maps. A boy staring at his phone with eyes so huge they almost swallowed his face.</p>
+          <p>His teacher once looked at the drawings and said, <span class="story-line">"These bodies are not realistic."</span></p>
+          <p>Kai wanted to answer, <span class="story-line">"I know."</span></p>
+          <p>But he did not say it.</p>
+          <p>Because the drawings were not supposed to show how people looked.</p>
+          <p>They showed how people felt.</p>
+        </div>
+
+        <div class="prompt-block">
+          <label for="scene1Emotion">Choose one drawing from Kai's sketchbook. What emotion do you think it shows?</label>
+          <div class="input-row">
+            <textarea id="scene1Emotion" rows="3" placeholder="Type your answer here..."></textarea>
+            <button type="button" class="mic-btn" data-target="scene1Emotion" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+
+        <div class="prompt-block">
+          <label for="scene1Truth">Why might an unrealistic drawing feel more honest than a realistic one?</label>
+          <div class="input-row">
+            <textarea id="scene1Truth" rows="3" placeholder="Type your answer here..."></textarea>
+            <button type="button" class="mic-btn" data-target="scene1Truth" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+
+        <div class="prompt-block">
+          <label for="scene1Camera">No dialogue — how would an animator show what Kai feels when his teacher speaks? What does the camera focus on?</label>
+          <div class="input-row">
+            <textarea id="scene1Camera" rows="3" placeholder="Think like a director: framing, close-ups, what we see instead of hear..."></textarea>
+            <button type="button" class="mic-btn" data-target="scene1Camera" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+
+        <div class="insight-callout">
+          <strong>Kai's secret:</strong> realistic art shows what something <em>looks</em> like — exaggerated art can show what something <em>feels</em> like.
+        </div>
+
+        <div class="discuss-callout">
+          <span class="discuss-icon" aria-hidden="true">🗣️</span>
+          <p><strong>Pause &amp; Discuss</strong> Kai's teacher says the drawings are "not realistic." Out loud: have you ever seen art that was "wrong" on purpose but still felt right? What made it work?</p>
+        </div>
+      </section>
+
+      <!-- 3: SHAPE LAB -->
+      <section class="screen" data-step="3">
+        <h2 class="section-title">Shape Lab</h2>
+        <p class="section-lede">Every exaggerated shape carries a meaning. Pick the one that feels most like you right now.</p>
+
+        <div class="card-grid">
+          <div class="pick-card" data-shape="hands" tabindex="0">
+            <div class="shape-visual"><span class="shape-emoji">🖐️</span></div>
+            <span class="pick-label">Huge Hands</span>
+            <span class="pick-meaning">pressure, responsibility, wanting to fix everything</span>
+          </div>
+          <div class="pick-card" data-shape="mouth" tabindex="0">
+            <div class="shape-visual"><span class="shape-emoji">👄</span></div>
+            <span class="pick-label">Tiny Mouth</span>
+            <span class="pick-meaning">silence, fear of speaking, hidden thoughts</span>
+          </div>
+          <div class="pick-card" data-shape="feet" tabindex="0">
+            <div class="shape-visual"><span class="shape-emoji">🦶</span></div>
+            <span class="pick-label">Heavy Feet</span>
+            <span class="pick-meaning">being stuck, tired, unable to move forward</span>
+          </div>
+          <div class="pick-card" data-shape="eyes" tabindex="0">
+            <div class="shape-visual"><span class="shape-emoji">👀</span></div>
+            <span class="pick-label">Giant Eyes</span>
+            <span class="pick-meaning">curiosity, anxiety, seeing too much</span>
+          </div>
+          <div class="pick-card" data-shape="shadow" tabindex="0">
+            <div class="shape-visual"><span class="shape-emoji">🧍</span></div>
+            <span class="pick-label">Small Body, Huge Shadow</span>
+            <span class="pick-meaning">feeling weak, but carrying something powerful inside</span>
+          </div>
+          <div class="pick-card" data-shape="round" tabindex="0">
+            <div class="shape-visual"><span class="shape-emoji">⚪</span></div>
+            <span class="pick-label">Round Body</span>
+            <span class="pick-meaning">softness, humor, comfort, weight, presence</span>
+          </div>
+        </div>
+
+        <div class="prompt-block">
+          <label for="shapeCharacter">If this shape belonged to an anime character, what kind of character would it be?</label>
+          <div class="input-row">
+            <textarea id="shapeCharacter" rows="3" placeholder="Type your answer here..."></textarea>
+            <button type="button" class="mic-btn" data-target="shapeCharacter" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4: STORY SCENE 2 -->
+      <section class="screen" data-step="4">
+        <h2 class="section-title">The Boy Who Drew People Too Big</h2>
+        <p class="section-lede">Continuing the original story.</p>
+
+        <div class="story-panel">
+          <p class="story-kicker">Scene 2</p>
+          <h3 class="story-title">The Museum</h3>
+          <p>One weekend, Kai visited a museum with his uncle.</p>
+          <p>Inside, he saw paintings of people with large round bodies. Their faces were calm. Their arms were thick. Their feet looked planted into the earth. Some looked funny at first, but the longer Kai looked, the less funny they became.</p>
+          <p>The people seemed heavy with secrets.</p>
+          <p>Not sad exactly.</p>
+          <p>Not happy exactly.</p>
+          <p>Just full.</p>
+          <p>Kai whispered, <span class="story-line">"They look like they are carrying invisible weather."</span></p>
+          <p>His uncle smiled. <span class="story-line">"Maybe that is what a body can do in art. It can carry what words cannot."</span></p>
+        </div>
+
+        <div class="prompt-block">
+          <label for="invisibleWeather">What do you think "invisible weather" means?</label>
+          <div class="input-row">
+            <textarea id="invisibleWeather" rows="3" placeholder="Type your answer here..."></textarea>
+            <button type="button" class="mic-btn" data-target="invisibleWeather" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+
+        <div class="prompt-block">
+          <label for="moodWeather">If your current mood had weather inside it, what would it be?</label>
+          <div class="input-row">
+            <textarea id="moodWeather" rows="3" placeholder="Type your answer here..."></textarea>
+            <button type="button" class="mic-btn" data-target="moodWeather" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+
+        <div class="prompt-block">
+          <label for="scene2ColorLight">What color and lighting fills the museum room?</label>
+          <div class="input-row">
+            <textarea id="scene2ColorLight" rows="3" placeholder="Warm or cold? Bright or dim? What does the light say about the mood?"></textarea>
+            <button type="button" class="mic-btn" data-target="scene2ColorLight" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+
+        <div class="discuss-callout">
+          <span class="discuss-icon" aria-hidden="true">🗣️</span>
+          <p><strong>Pause &amp; Discuss</strong> Out loud: what is something a person can carry that no camera could photograph? How might a painter show it anyway?</p>
+        </div>
+      </section>
+
+      <!-- 5: ANIME BRIDGE -->
+      <section class="screen" data-step="5">
+        <h2 class="section-title">Anime Bridge</h2>
+        <p class="section-lede">Anime uses exaggeration all the time — and it isn't random. It's visual language.</p>
+
+        <p class="lens-echo" id="lensEchoBridge"></p>
+
+        <ul class="bridge-list">
+          <li><strong>Eyes</strong> become huge when a character is overwhelmed.</li>
+          <li><strong>Faces</strong> become tiny and simple when the moment turns funny.</li>
+          <li><strong>Bodies</strong> become sharp and stretched during action.</li>
+          <li><strong>Shadows</strong> grow behind a character when fear appears.</li>
+          <li>A quiet character may have a <strong>small voice</strong> but a powerful visual design.</li>
+        </ul>
+
+        <div class="prompt-block">
+          <label for="animeEmotionDesign">Think of an anime-style character. Without naming a copyrighted character, describe how their body or face could exaggerate one emotion.</label>
+          <div class="input-row">
+            <textarea id="animeEmotionDesign" rows="3" placeholder="Type your answer here..."></textarea>
+            <button type="button" class="mic-btn" data-target="animeEmotionDesign" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+
+        <div class="prompt-block">
+          <label for="animeEmotionWhy">What emotion is easiest to show in animation: anger, loneliness, excitement, fear, or hope? Why?</label>
+          <div class="input-row">
+            <textarea id="animeEmotionWhy" rows="3" placeholder="Type your answer here..."></textarea>
+            <button type="button" class="mic-btn" data-target="animeEmotionWhy" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6: STORY SCENE 3 -->
+      <section class="screen" data-step="6">
+        <h2 class="section-title">The Boy Who Drew People Too Big</h2>
+        <p class="section-lede">The final scene.</p>
+
+        <div class="story-panel">
+          <p class="story-kicker">Scene 3</p>
+          <h3 class="story-title">The Page That Looked Back</h3>
+          <p>That night, Kai opened his sketchbook again.</p>
+          <p>He tried to draw himself realistically.</p>
+          <p>Normal eyes. Normal hands. Normal shoulders. Normal mouth.</p>
+          <p>The drawing looked correct.</p>
+          <p>It also looked like a lie.</p>
+          <p>So he turned the page and drew himself again.</p>
+          <p>This time, his chest was a locked box. His hands were too bright. His mouth was a small line. Behind him, a giant version of himself stood quietly, made of smoke and stars.</p>
+          <p>Kai looked at the second drawing for a long time.</p>
+          <p>Then he wrote one sentence under it:</p>
+          <p class="story-line">"I am smaller than what I feel."</p>
+        </div>
+
+        <div class="prompt-block">
+          <label for="realisticLie">Why does Kai think the realistic drawing is a lie?</label>
+          <div class="input-row">
+            <textarea id="realisticLie" rows="3" placeholder="Type your answer here..."></textarea>
+            <button type="button" class="mic-btn" data-target="realisticLie" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+
+        <div class="prompt-block">
+          <label for="smallerThanFeeling">What does the line "I am smaller than what I feel" mean?</label>
+          <div class="input-row">
+            <textarea id="smallerThanFeeling" rows="3" placeholder="Type your answer here..."></textarea>
+            <button type="button" class="mic-btn" data-target="smallerThanFeeling" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+
+        <div class="prompt-block">
+          <label for="scene3Posture">Describe Kai's posture in the final panel.</label>
+          <div class="input-row">
+            <textarea id="scene3Posture" rows="3" placeholder="Shoulders, head, hands, spine — what does his body reveal without words?"></textarea>
+            <button type="button" class="mic-btn" data-target="scene3Posture" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+
+        <div class="discuss-callout">
+          <span class="discuss-icon" aria-hidden="true">🗣️</span>
+          <p><strong>Pause &amp; Discuss</strong> Out loud: is exaggeration a kind of lying, or a kind of honesty? Can it be both at once?</p>
+        </div>
+      </section>
+
+      <!-- 7: POETRY FORGE -->
+      <section class="screen" data-step="7">
+        <h2 class="section-title">Poetry Forge</h2>
+        <p class="section-lede">Write 4 to 8 lines. No need to rhyme. Focus on image, shape, body, weather, movement, or silence.</p>
+
+        <p style="color:var(--text-2); font-size:.85rem; text-transform:uppercase; letter-spacing:.06em; margin-bottom:.6rem;">Click a starter to drop it in</p>
+        <div class="starter-row">
+          <button class="starter-chip" type="button" data-text="My feeling has">My feeling has...</button>
+          <button class="starter-chip" type="button" data-text="It walks like">It walks like...</button>
+          <button class="starter-chip" type="button" data-text="Its hands are">Its hands are...</button>
+          <button class="starter-chip" type="button" data-text="Its mouth is">Its mouth is...</button>
+          <button class="starter-chip" type="button" data-text="Inside its chest">Inside its chest...</button>
+          <button class="starter-chip" type="button" data-text="The weather behind it is">The weather behind it is...</button>
+          <button class="starter-chip" type="button" data-text="It wants">It wants...</button>
+          <button class="starter-chip" type="button" data-text="It cannot say">It cannot say...</button>
+        </div>
+
+        <div class="prompt-block">
+          <label for="poemText">Your poem</label>
+          <div class="input-row">
+            <textarea id="poemText" rows="7" placeholder="Start building your emotional image here..."></textarea>
+            <button type="button" class="mic-btn" data-target="poemText" title="Speak your poem" aria-label="Speak your poem">🎙️</button>
+          </div>
+        </div>
+
+        <button class="btn btn-secondary" id="generateFrameBtn" type="button">Generate Poem Frame</button>
+      </section>
+
+      <!-- 8: FINAL CHARACTER CARD -->
+      <section class="screen" data-step="8">
+        <h2 class="section-title">Final Character Card</h2>
+        <p class="section-lede">Build an original symbolic character based on your poem. The preview updates as you type.</p>
+
+        <div class="card-builder">
+          <div>
+            <div class="field-group">
+              <label for="characterName">Character Name</label>
+              <input type="text" id="characterName" placeholder="e.g. The Quiet Furnace" />
+            </div>
+            <div class="field-group">
+              <label for="mainEmotion">Main Emotion</label>
+              <input type="text" id="mainEmotion" placeholder="e.g. pressure, longing, restlessness" />
+            </div>
+            <div class="field-group">
+              <label for="bodyShape">Body Shape</label>
+              <input type="text" id="bodyShape" placeholder="e.g. huge hands, small round body" />
+            </div>
+            <div class="field-group">
+              <label for="characterPower">Power</label>
+              <input type="text" id="characterPower" placeholder="What can this character do?" />
+            </div>
+            <div class="field-group">
+              <label for="characterWeakness">Weakness</label>
+              <input type="text" id="characterWeakness" placeholder="What makes this character vulnerable?" />
+            </div>
+            <div class="field-group">
+              <label for="colorMood">Color / Mood</label>
+              <input type="text" id="colorMood" placeholder="e.g. cold blue, burning orange" />
+            </div>
+            <div class="field-group">
+              <label for="bestPoemLine">Best Line from Poem</label>
+              <input type="text" id="bestPoemLine" placeholder="Pull your strongest line" />
+            </div>
+            <div class="field-group">
+              <label for="characterDescription">One-Sentence Description</label>
+              <div class="input-row">
+                <textarea id="characterDescription" rows="2" placeholder="Describe this character in one sentence."></textarea>
+                <button type="button" class="mic-btn" data-target="characterDescription" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-preview" id="cardPreview">
+            <span class="card-preview-motif" id="previewMotif">◆</span>
+            <h3 class="card-preview-name" id="previewName">Unnamed Character</h3>
+            <span class="card-preview-tag" id="previewEmotion">—</span>
+            <div class="card-stats">
+              <div>
+                <div class="card-stat-label">Body Shape</div>
+                <div class="card-stat-value" id="previewBody">—</div>
+              </div>
+              <div>
+                <div class="card-stat-label">Power</div>
+                <div class="card-stat-value" id="previewPower">—</div>
+              </div>
+              <div>
+                <div class="card-stat-label">Weakness</div>
+                <div class="card-stat-value" id="previewWeakness">—</div>
+              </div>
+              <div>
+                <div class="card-stat-label">Color / Mood</div>
+                <div class="card-stat-value" id="previewColorMood">—</div>
+              </div>
+            </div>
+            <p class="card-quote" id="previewLine">"..."</p>
+            <p class="card-description" id="previewDescription">Description will appear here as you write it.</p>
+          </div>
+        </div>
+
+        <div class="prompt-block" style="margin-top:1rem;">
+          <label for="finalReflection">What did exaggeration help you express that normal realistic description could not?</label>
+          <div class="input-row">
+            <textarea id="finalReflection" rows="3" placeholder="Type your answer here..."></textarea>
+            <button type="button" class="mic-btn" data-target="finalReflection" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9: EPILOGUE, CHARACTER & PROGRESS REVIEW -->
+      <section class="screen" data-step="9">
+        <h2 class="section-title">Your Creation Has Taken Form</h2>
+        <p class="section-lede">Kai's story ends here — and the lab reads what you made.</p>
+
+        <div class="teacher-banner">🔒 Teacher Mode is active — raw saved data is visible below.</div>
+
+        <div class="story-panel">
+          <p class="story-kicker">Epilogue</p>
+          <h3 class="story-title">The Wall of Giants</h3>
+          <p>Weeks later, Kai's bedroom wall was covered in drawings. The businessman with the doorway shoulders. The old woman with hands like folded maps. And in the center, the boy made of smoke and stars.</p>
+          <p>Visitors said the drawings were strange. Kai didn't argue.</p>
+          <p class="story-line">"They're not what we look like," he said. "They're what we're carrying."</p>
+          <p>Somewhere in this lab, you drew one too — not with a pencil, but with words. Here it is.</p>
+        </div>
+
+        <p class="lens-echo" id="lensEchoFinal"></p>
+
+        <div class="reveal-grid">
+          <div class="reveal-art">
+            <div class="art-frame" id="artFrame">
+              <div class="art-state" id="artPlaceholder">
+                <span class="art-state-icon">🃏</span>
+                <p>The canvas is waiting.<br>Press <strong>Reveal the Character</strong> to see what your answers became.</p>
+              </div>
+              <div class="art-state" id="artLoading" hidden>
+                <span class="art-spinner"></span>
+                <p>Interpreting your answers&hellip;</p>
+              </div>
+              <img id="artImage" alt="Generated character portrait" hidden />
+              <div id="artSvgHost" class="art-svg-host" hidden></div>
+              <div class="art-error-banner" id="artErrorBanner" hidden>The portrait studio didn't answer — showing the studio sketch instead.</div>
+            </div>
+            <div class="art-actions">
+              <button class="btn btn-primary btn-lg" id="revealBtn" type="button">Reveal the Character</button>
+              <button class="btn btn-secondary" id="reinterpretBtn" type="button" hidden>Reinterpret Character</button>
+            </div>
+            <details class="art-direction">
+              <summary>Art direction generated from your answers</summary>
+              <p id="artPromptView"></p>
+            </details>
+          </div>
+
+          <div class="reveal-reading">
+            <p class="story-kicker">The Card Drawn</p>
+            <h3 class="archetype-title" id="archetypeTitle">—</h3>
+            <div class="tarot-reading" id="tarotReading"></div>
+
+            <div class="contradiction-block">
+              <h4>Central Contradiction</h4>
+              <p id="contradictionText"></p>
+            </div>
+
+            <div class="judgment-block">
+              <h4>Creative Judgment</h4>
+              <div class="meter">
+                <div class="meter-head"><span>Visual Specificity</span><span id="meterVisualVal">0</span></div>
+                <div class="meter-track"><div class="meter-fill" id="meterVisualFill"></div></div>
+              </div>
+              <div class="meter">
+                <div class="meter-head"><span>Emotional Coherence</span><span id="meterCoherenceVal">0</span></div>
+                <div class="meter-track"><div class="meter-fill" id="meterCoherenceFill"></div></div>
+              </div>
+              <div class="meter">
+                <div class="meter-head"><span>Originality</span><span id="meterOriginalVal">0</span></div>
+                <div class="meter-track"><div class="meter-fill" id="meterOriginalFill"></div></div>
+              </div>
+              <p id="judgmentStrong"></p>
+              <p id="judgmentWeak"></p>
+              <button class="btn btn-outline" id="reviseBtn" type="button">Revise One Answer</button>
+            </div>
+
+            <div class="evidence-block">
+              <h4>Evidence — what caused what</h4>
+              <ul class="evidence-list" id="evidenceList"></ul>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="review-heading">Progress Review</h3>
+
+        <div class="review-actions">
+          <button class="btn btn-primary js-copy" type="button">Copy Summary</button>
+          <button class="btn btn-secondary js-export" type="button">Export JSON</button>
+          <button class="btn btn-ghost js-save" type="button">Save Progress</button>
+          <button class="btn btn-ghost btn-danger js-clear" type="button">Clear Saved Progress</button>
+        </div>
+
+        <div class="review-grid" id="reviewContent"></div>
+
+        <details id="rawJsonBlock">
+          <summary>Raw saved data (JSON)</summary>
+          <textarea id="rawJsonView" readonly></textarea>
+        </details>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="bottom-nav">
+    <button id="backBtn" class="btn btn-secondary" type="button">Back</button>
+    <button class="btn btn-ghost js-save" type="button">Save Progress</button>
+    <button id="nextBtn" class="btn btn-primary" type="button">Begin Lab</button>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "bryanHumanitiesLab_v1";
+  var TOTAL_STEPS = 10;
+
+  var FIELD_IDS = [
+    "scene1Emotion","scene1Truth","scene1Camera",
+    "shapeCharacter",
+    "invisibleWeather","moodWeather","scene2ColorLight",
+    "animeEmotionDesign","animeEmotionWhy",
+    "realisticLie","smallerThanFeeling","scene3Posture",
+    "poemText",
+    "characterName","mainEmotion","bodyShape","characterPower","characterWeakness","colorMood","bestPoemLine","characterDescription",
+    "finalReflection"
+  ];
+
+  var LENSES = {
+    animation: { label:"Animation", response:"You already know this world. Animation bends reality so emotions become visible." },
+    character: { label:"Character Design", response:"A character's body is never just a body. Shape can show power, fear, pressure, silence, or change." },
+    emotion:   { label:"Emotion", response:"Some feelings are too large to explain directly. Art gives them a body." },
+    poetry:    { label:"Poetry", response:"Poetry compresses emotion into images. A poem can be a sketch made of words." },
+    strange:   { label:"Strange Art", response:"Strange art asks a strong question: why does this weird thing feel true?" }
+  };
+
+  var LENS_ECHOES = {
+    animation: {
+      bridge:"You chose the Animation lens — so watch closely: every trick on this list is a decision an animator makes on purpose, one frame at a time.",
+      final:"You started with the Animation lens. Read your character below like a design brief — imagine the first frame of their opening shot."
+    },
+    character: {
+      bridge:"You chose the Character Design lens — every rule below is really a design tool. Silhouette, scale, and shape are your alphabet.",
+      final:"You started with the Character Design lens. Every stat on the card below is a design choice you made."
+    },
+    emotion: {
+      bridge:"You chose the Emotion lens — notice how each exaggeration below exists for one reason: to make an invisible feeling visible.",
+      final:"You started with the Emotion lens. The character below is a feeling that finally got a body."
+    },
+    poetry: {
+      bridge:"You chose the Poetry lens — read this list like a poet's toolbox: each exaggeration is an image doing the work of a sentence.",
+      final:"You started with the Poetry lens. The character below grew out of your poem's strongest images."
+    },
+    strange: {
+      bridge:"You chose the Strange Art lens — each rule below is a strangeness audiences accept instantly. Keep asking why the weird thing feels true.",
+      final:"You started with the Strange Art lens. The character below is proof that strange can be honest."
+    }
+  };
+
+  var SHAPES = {
+    hands:  { label:"Huge Hands", emoji:"🖐️", frameLabel:"huge hands" },
+    mouth:  { label:"Tiny Mouth", emoji:"👄", frameLabel:"a tiny mouth" },
+    feet:   { label:"Heavy Feet", emoji:"🦶", frameLabel:"heavy feet" },
+    eyes:   { label:"Giant Eyes", emoji:"👀", frameLabel:"giant eyes" },
+    shadow: { label:"Small Body, Huge Shadow", emoji:"🌑", frameLabel:"a small body and a huge shadow" },
+    round:  { label:"Round Body", emoji:"⚪", frameLabel:"a round, heavy body" }
+  };
+
+  var COLOR_MAP = {
+    red:"#ef5b5b", orange:"#f2894b", amber:"#f2b84b", yellow:"#f0d64b", gold:"#e8c15a",
+    green:"#57c46b", teal:"#3ec9b0", cyan:"#57d9e0", blue:"#4f9dff", indigo:"#6f7bff",
+    violet:"#9b7bff", purple:"#a869e8", pink:"#e879b0", magenta:"#e15fd0",
+    black:"#3a3a44", gray:"#8b8b96", grey:"#8b8b96", white:"#e9e8ef", brown:"#a8785a", silver:"#b9c2cc"
+  };
+
+  var NEXT_LABELS = ["Begin Lab","Next","Enter Shape Lab","Next","Unlock Anime Bridge","Next","Open Poetry Forge","Forge Final Card","Finish the Story"];
+
+  var appState = {};
+  FIELD_IDS.forEach(function(id){ appState[id] = ""; });
+  appState.chosenLens = "";
+  appState.chosenShape = "";
+
+  var currentStep = 0;
+  var teacherModeActive = false;
+
+  var screens = Array.prototype.slice.call(document.querySelectorAll(".screen"));
+  var dots = Array.prototype.slice.call(document.querySelectorAll(".step-dot"));
+  var backBtn = document.getElementById("backBtn");
+  var nextBtn = document.getElementById("nextBtn");
+  var teacherToggleBtn = document.getElementById("teacherToggleBtn");
+  var stage = document.querySelector(".stage");
+  var toastEl = document.getElementById("toast");
+
+  /* ---------------- Toast ---------------- */
+  var toastTimer = null;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------------- Persistence ---------------- */
+  function persist(){
+    var data = {};
+    FIELD_IDS.forEach(function(id){ data[id] = appState[id]; });
+    data.chosenLens = appState.chosenLens;
+    data.chosenShape = appState.chosenShape;
+    data.currentStep = currentStep;
+    data.teacherMode = teacherModeActive;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function saveProgress(showFeedback){
+    persist();
+    if(showFeedback) showToast("Signal Captured");
+  }
+
+  var saveTimer = null;
+  function debouncedSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(persist, 500);
+  }
+
+  function loadProgress(){
+    var raw;
+    try{ raw = localStorage.getItem(STORAGE_KEY); } catch(e){ return false; }
+    if(!raw) return false;
+    try{
+      var data = JSON.parse(raw);
+      FIELD_IDS.forEach(function(id){
+        appState[id] = (typeof data[id] === "string") ? data[id] : "";
+        var el = document.getElementById(id);
+        if(el) el.value = appState[id];
+      });
+      appState.chosenLens = data.chosenLens || "";
+      appState.chosenShape = data.chosenShape || "";
+
+      if(appState.chosenLens && LENSES[appState.chosenLens]){
+        var lensCard = document.querySelector('.pick-card[data-lens="' + appState.chosenLens + '"]');
+        if(lensCard) lensCard.classList.add("selected");
+        showLensResponse(appState.chosenLens);
+      }
+      if(appState.chosenShape && SHAPES[appState.chosenShape]){
+        var shapeCard = document.querySelector('.pick-card[data-shape="' + appState.chosenShape + '"]');
+        if(shapeCard) shapeCard.classList.add("selected");
+      }
+
+      teacherModeActive = !!data.teacherMode;
+      document.body.classList.toggle("teacher-mode", teacherModeActive);
+      teacherToggleBtn.textContent = teacherModeActive ? "Teacher Mode: ON" : "Teacher Mode";
+      teacherToggleBtn.setAttribute("aria-pressed", String(teacherModeActive));
+
+      var step = 0;
+      if(typeof data.currentStep === "number" && data.currentStep >= 0 && data.currentStep < TOTAL_STEPS){
+        step = data.currentStep;
+      }
+      goToStep(step);
+      return true;
+    } catch(err){
+      console.warn("Could not restore saved progress:", err);
+      return false;
+    }
+  }
+
+  function clearProgress(){
+    var ok = confirm("This will erase all saved answers for this lesson on this device. Continue?");
+    if(!ok) return;
+    try{ localStorage.removeItem(STORAGE_KEY); } catch(e){}
+    FIELD_IDS.forEach(function(id){
+      appState[id] = "";
+      var el = document.getElementById(id);
+      if(el) el.value = "";
+    });
+    appState.chosenLens = "";
+    appState.chosenShape = "";
+    document.querySelectorAll(".pick-card").forEach(function(c){ c.classList.remove("selected"); });
+    var lensResponse = document.getElementById("lensResponse");
+    lensResponse.textContent = "";
+    lensResponse.classList.remove("visible");
+    teacherModeActive = false;
+    document.body.classList.remove("teacher-mode");
+    teacherToggleBtn.textContent = "Teacher Mode";
+    teacherToggleBtn.setAttribute("aria-pressed", "false");
+    updateCardPreview();
+    resetReveal();
+    goToStep(0);
+    showToast("Progress Cleared");
+  }
+
+  function exportJSON(){
+    var data = {};
+    FIELD_IDS.forEach(function(id){ data[id] = appState[id]; });
+    data.chosenLens = appState.chosenLens;
+    data.chosenShape = appState.chosenShape;
+    data.currentStep = currentStep;
+    data.teacherMode = teacherModeActive;
+    data.exportedFrom = "Bryan Humanities Lab: Big Feelings, Big Shapes";
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "bryan-humanities-lab-progress.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Image Formed");
+  }
+
+  function val(id){
+    var v = appState[id];
+    return (v && v.trim()) ? v.trim() : "(not answered yet)";
+  }
+
+  function buildSummaryText(){
+    var lensLabel = appState.chosenLens && LENSES[appState.chosenLens] ? LENSES[appState.chosenLens].label : "(not chosen yet)";
+    var shapeLabel = appState.chosenShape && SHAPES[appState.chosenShape] ? SHAPES[appState.chosenShape].label : "(not chosen yet)";
+    return [
+      "Bryan Humanities Lab: Big Feelings, Big Shapes",
+      "",
+      "Chosen Lens:",
+      lensLabel,
+      "",
+      "Scene 1:",
+      "Emotion: " + val("scene1Emotion"),
+      "Why it feels honest: " + val("scene1Truth"),
+      "Animator's Eye — Camera Focus: " + val("scene1Camera"),
+      "",
+      "Shape Lab:",
+      "Chosen Shape: " + shapeLabel,
+      "Character Idea: " + val("shapeCharacter"),
+      "",
+      "Scene 2:",
+      "Invisible Weather: " + val("invisibleWeather"),
+      "My Mood Weather: " + val("moodWeather"),
+      "Color & Lighting in the Museum: " + val("scene2ColorLight"),
+      "",
+      "Anime Bridge:",
+      "Character Design Idea: " + val("animeEmotionDesign"),
+      "Easiest Emotion & Why: " + val("animeEmotionWhy"),
+      "",
+      "Scene 3:",
+      "Why the Realistic Drawing Felt Like a Lie: " + val("realisticLie"),
+      "\"I am smaller than what I feel\" — Meaning: " + val("smallerThanFeeling"),
+      "Kai's Posture in the Final Panel: " + val("scene3Posture"),
+      "",
+      "Poem:",
+      val("poemText"),
+      "",
+      "Final Character:",
+      "Name: " + val("characterName"),
+      "Main Emotion: " + val("mainEmotion"),
+      "Body Shape: " + val("bodyShape"),
+      "Power: " + val("characterPower"),
+      "Weakness: " + val("characterWeakness"),
+      "Color / Mood: " + val("colorMood"),
+      "Best Line: " + val("bestPoemLine"),
+      "Description: " + val("characterDescription"),
+      "",
+      "Final Reflection:",
+      val("finalReflection")
+    ].join("\n");
+  }
+
+  function copySummary(){
+    var text = buildSummaryText();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        showToast("Emotion Mapped");
+      }).catch(function(){ fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{
+      document.execCommand("copy");
+      showToast("Emotion Mapped");
+    } catch(e){
+      showToast("Copy failed — select text manually");
+    }
+    ta.remove();
+  }
+
+  function renderTeacherSummary(){
+    var container = document.getElementById("reviewContent");
+    container.innerHTML = "";
+    var lensLabel = appState.chosenLens && LENSES[appState.chosenLens] ? LENSES[appState.chosenLens].label : "Not yet chosen";
+    var shapeLabel = appState.chosenShape && SHAPES[appState.chosenShape] ? SHAPES[appState.chosenShape].label : "Not yet chosen";
+
+    var blocks = [
+      ["Chosen Lens", lensLabel],
+      ["Scene 1 — Emotion", val("scene1Emotion")],
+      ["Scene 1 — Why It Feels Honest", val("scene1Truth")],
+      ["Scene 1 — Animator's Eye (Camera)", val("scene1Camera")],
+      ["Shape Lab — Chosen Shape", shapeLabel],
+      ["Shape Lab — Character Idea", val("shapeCharacter")],
+      ["Scene 2 — Invisible Weather", val("invisibleWeather")],
+      ["Scene 2 — Mood Weather", val("moodWeather")],
+      ["Scene 2 — Color & Lighting", val("scene2ColorLight")],
+      ["Anime Bridge — Design Idea", val("animeEmotionDesign")],
+      ["Anime Bridge — Easiest Emotion", val("animeEmotionWhy")],
+      ["Scene 3 — The Realistic Lie", val("realisticLie")],
+      ["Scene 3 — \"Smaller Than What I Feel\"", val("smallerThanFeeling")],
+      ["Scene 3 — Kai's Posture (Final Panel)", val("scene3Posture")],
+      ["Poem", val("poemText")],
+      ["Character — Name", val("characterName")],
+      ["Character — Main Emotion", val("mainEmotion")],
+      ["Character — Body Shape", val("bodyShape")],
+      ["Character — Power", val("characterPower")],
+      ["Character — Weakness", val("characterWeakness")],
+      ["Character — Color / Mood", val("colorMood")],
+      ["Character — Best Line", val("bestPoemLine")],
+      ["Character — Description", val("characterDescription")],
+      ["Final Reflection", val("finalReflection")]
+    ];
+
+    blocks.forEach(function(pair){
+      var block = document.createElement("div");
+      block.className = "review-block";
+      var h = document.createElement("h4");
+      h.textContent = pair[0];
+      var p = document.createElement("p");
+      p.textContent = pair[1];
+      block.appendChild(h);
+      block.appendChild(p);
+      container.appendChild(block);
+    });
+
+    var rawData = {};
+    FIELD_IDS.forEach(function(id){ rawData[id] = appState[id]; });
+    rawData.chosenLens = appState.chosenLens;
+    rawData.chosenShape = appState.chosenShape;
+    rawData.currentStep = currentStep;
+    rawData.teacherMode = teacherModeActive;
+    document.getElementById("rawJsonView").value = JSON.stringify(rawData, null, 2);
+  }
+
+  /* ---------------- Navigation ---------------- */
+  function goToStep(i){
+    currentStep = Math.max(0, Math.min(TOTAL_STEPS - 1, i));
+    screens.forEach(function(s){
+      s.classList.toggle("active", Number(s.dataset.step) === currentStep);
+    });
+    dots.forEach(function(d){
+      var step = Number(d.dataset.step);
+      d.classList.toggle("active", step === currentStep);
+      d.classList.toggle("done", step < currentStep);
+    });
+    backBtn.style.visibility = (currentStep === 0) ? "hidden" : "visible";
+    if(currentStep === TOTAL_STEPS - 1){
+      nextBtn.hidden = true;
+    } else {
+      nextBtn.hidden = false;
+      nextBtn.textContent = NEXT_LABELS[currentStep];
+    }
+    if(currentStep === 5) updateLensEchoes();
+    if(currentStep === 8) updateCardPreview();
+    if(currentStep === 9){ updateLensEchoes(); renderFinalReveal(); renderTeacherSummary(); }
+    window.scrollTo({ top:0, behavior:"smooth" });
+    debouncedSave();
+  }
+
+  function goNext(){
+    if(currentStep === 4) showToast("Emotion Mapped");
+    if(currentStep === 7) showToast("Card Forged");
+    if(currentStep < TOTAL_STEPS - 1) goToStep(currentStep + 1);
+  }
+
+  function goBack(){
+    if(currentStep > 0) goToStep(currentStep - 1);
+  }
+
+  /* ---------------- Lens / Shape selection ---------------- */
+  function showLensResponse(id){
+    var panel = document.getElementById("lensResponse");
+    panel.textContent = LENSES[id].response;
+    panel.classList.add("visible");
+  }
+
+  function wireLensCards(){
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".pick-card[data-lens]"));
+    cards.forEach(function(card){
+      function select(){
+        var id = card.dataset.lens;
+        appState.chosenLens = id;
+        cards.forEach(function(c){ c.classList.toggle("selected", c === card); });
+        showLensResponse(id);
+        showToast("Signal Captured");
+        debouncedSave();
+      }
+      card.addEventListener("click", select);
+      card.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); select(); } });
+    });
+  }
+
+  function wireShapeCards(){
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".pick-card[data-shape]"));
+    cards.forEach(function(card){
+      function select(){
+        var id = card.dataset.shape;
+        appState.chosenShape = id;
+        cards.forEach(function(c){ c.classList.toggle("selected", c === card); });
+        showToast("Image Formed");
+        debouncedSave();
+      }
+      card.addEventListener("click", select);
+      card.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); select(); } });
+    });
+  }
+
+  /* ---------------- Final card preview ---------------- */
+  function colorWordToHex(text){
+    if(!text) return "#9b7bff";
+    var lower = text.toLowerCase();
+    for(var key in COLOR_MAP){
+      if(COLOR_MAP.hasOwnProperty(key) && lower.indexOf(key) !== -1) return COLOR_MAP[key];
+    }
+    return "#9b7bff";
+  }
+
+  function fillCard(prefix, rootId, emptyDescription){
+    function set(suffix, text){
+      var el = document.getElementById(prefix + suffix);
+      if(el) el.textContent = text;
+    }
+    set("Name", appState.characterName.trim() || "Unnamed Character");
+    set("Emotion", appState.mainEmotion.trim() || "—");
+    set("Body", appState.bodyShape.trim() || "—");
+    set("Power", appState.characterPower.trim() || "—");
+    set("Weakness", appState.characterWeakness.trim() || "—");
+    set("ColorMood", appState.colorMood.trim() || "—");
+    set("Line", appState.bestPoemLine.trim() ? ('"' + appState.bestPoemLine.trim() + '"') : '"..."');
+    set("Description", appState.characterDescription.trim() || emptyDescription);
+    set("Motif", (appState.chosenShape && SHAPES[appState.chosenShape]) ? SHAPES[appState.chosenShape].emoji : "◆");
+    var root = document.getElementById(rootId);
+    if(root) root.style.setProperty("--card-accent", colorWordToHex(appState.colorMood));
+  }
+
+  function updateCardPreview(){
+    fillCard("preview", "cardPreview", "Description will appear here as you write it.");
+  }
+
+  function updateLensEchoes(){
+    var echo = (appState.chosenLens && LENS_ECHOES[appState.chosenLens]) ? LENS_ECHOES[appState.chosenLens] : null;
+    var bridgeEl = document.getElementById("lensEchoBridge");
+    var finalEl = document.getElementById("lensEchoFinal");
+    if(bridgeEl) bridgeEl.textContent = echo ? echo.bridge : "";
+    if(finalEl) finalEl.textContent = echo ? echo.final : "";
+  }
+
+  /* ---------------- Poetry Forge helpers ---------------- */
+  function insertAtCursor(textarea, text){
+    textarea.focus();
+    var start = (typeof textarea.selectionStart === "number") ? textarea.selectionStart : textarea.value.length;
+    var end = (typeof textarea.selectionEnd === "number") ? textarea.selectionEnd : textarea.value.length;
+    var before = textarea.value.slice(0, start);
+    var after = textarea.value.slice(end);
+    var needsSpace = before.length > 0 && !/[\s\n]$/.test(before);
+    var insert = (needsSpace ? " " : "") + text;
+    textarea.value = before + insert + after;
+    var cursor = (before + insert).length;
+    textarea.selectionStart = textarea.selectionEnd = cursor;
+    textarea.dispatchEvent(new Event("input", { bubbles:true }));
+  }
+
+  function wireStarterChips(){
+    var poemTextarea = document.getElementById("poemText");
+    document.querySelectorAll(".starter-chip").forEach(function(chip){
+      chip.addEventListener("click", function(){ insertAtCursor(poemTextarea, chip.dataset.text); });
+    });
+  }
+
+  function wireGenerateFrame(){
+    var poemTextarea = document.getElementById("poemText");
+    document.getElementById("generateFrameBtn").addEventListener("click", function(){
+      var shapeLabel = (appState.chosenShape && SHAPES[appState.chosenShape]) ? SHAPES[appState.chosenShape].frameLabel : "a shape it cannot name yet";
+      var weather = appState.moodWeather.trim() || "a weather it hasn't named yet";
+      var frame = "My feeling has " + shapeLabel + ".\nIt moves through " + weather + ".\nIts body is trying to say something.\nBut its mouth…";
+      if(poemTextarea.value.trim().length > 0){
+        var ok = confirm("This will replace your current poem text with a new frame. Continue?");
+        if(!ok) return;
+      }
+      poemTextarea.value = frame;
+      poemTextarea.dispatchEvent(new Event("input", { bubbles:true }));
+      poemTextarea.focus();
+    });
+  }
+
+  /* ---------------- Speech-to-text ---------------- */
+  var recognition = null;
+  var activeMicBtn = null;
+
+  function setupSpeech(){
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR){
+      document.body.classList.add("no-speech");
+      return;
+    }
+    recognition = new SR();
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.onresult = function(e){
+      var text = "";
+      for(var i = 0; i < e.results.length; i++){
+        text += e.results[i][0].transcript;
+      }
+      text = text.trim();
+      if(activeMicBtn && text){
+        var targetId = activeMicBtn.dataset.target;
+        var field = document.getElementById(targetId);
+        if(field){
+          field.value = (field.value && field.value.trim() ? field.value.trim() + " " : "") + text;
+          field.dispatchEvent(new Event("input", { bubbles:true }));
+        }
+      }
+    };
+    recognition.onerror = function(){ stopDictation(); };
+    recognition.onend = function(){ stopDictation(); };
+  }
+
+  function stopDictation(){
+    if(activeMicBtn) activeMicBtn.classList.remove("listening");
+    activeMicBtn = null;
+  }
+
+  function toggleDictation(btn){
+    if(!recognition) return;
+    if(activeMicBtn === btn){
+      recognition.stop();
+      stopDictation();
+      return;
+    }
+    if(activeMicBtn){ recognition.stop(); }
+    activeMicBtn = btn;
+    btn.classList.add("listening");
+    try{ recognition.start(); } catch(err){ stopDictation(); }
+  }
+
+  function wireMicButtons(){
+    document.querySelectorAll(".mic-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){ toggleDictation(btn); });
+    });
+  }
+
+  /* ---------------- Final Reveal Engine ---------------- */
+  /* To use a real image endpoint, set window.CHARACTER_ART_ENDPOINT = "https://your-host/api/generate-character"
+     in a script tag BEFORE this one. It receives POST {prompt, characterName, lens} and must
+     return JSON {imageUrl}. Never put an API key in this file — the endpoint must hold it.
+     With no endpoint configured, a deterministic in-browser SVG portrait is used. */
+  var ART_ENDPOINT = (typeof window.CHARACTER_ART_ENDPOINT === "string") ? window.CHARACTER_ART_ENDPOINT : "";
+  var revealSeed = 0;
+  var artRevealed = false;
+  var artBusy = false;
+  var lastData = null;
+  var lastArtPrompt = "";
+  var weakestFieldId = null;
+
+  function normalizeAnswers(){
+    function t(id){ return (appState[id] || "").trim(); }
+    return {
+      name: t("characterName"),
+      lens: appState.chosenLens || "",
+      shape: appState.chosenShape || "",
+      bodyShape: t("bodyShape"),
+      mainEmotion: t("mainEmotion"),
+      power: t("characterPower"),
+      weakness: t("characterWeakness"),
+      colorMood: t("colorMood"),
+      sceneEmotion: t("scene1Emotion"),
+      animatorFocus: t("scene1Camera"),
+      museumLighting: t("scene2ColorLight"),
+      finalPosture: t("scene3Posture"),
+      moodWeather: t("moodWeather"),
+      quote: t("bestPoemLine"),
+      description: t("characterDescription"),
+      poem: t("poemText")
+    };
+  }
+
+  /* ---- text utilities ---- */
+  function hashString(s){
+    var h = 2166136261;
+    for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function makeRng(seed){
+    return function(){
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function pick(arr, rng){ return arr[Math.floor(rng() * arr.length)] || arr[0]; }
+  function tokensOf(s){ return (s || "").toLowerCase().match(/[a-z][a-z'-]*/g) || []; }
+  function countIn(toks, list){
+    var n = 0;
+    for(var i = 0; i < toks.length; i++){ if(list.indexOf(toks[i]) !== -1) n++; }
+    return n;
+  }
+  function polishAnswer(text){
+    var s = (text || "").trim().replace(/\s+/g, " ");
+    if(!s) return "";
+    s = s.replace(/\b(more|many|several|so many)\s+(question|answer|idea|dream|feeling|story|secret)\b/gi,
+      function(m, q, n){ return q + " " + n + "s"; });
+    s = s.replace(/\b(it's)\s+(hands?|eyes?|mouths?|feet|foot|body|chest|shoulders?|face|arms?|legs?|heart|shadow|voice|spine|head|skin)\b/gi,
+      function(m, its, w){ return (its.charAt(0) === "I" ? "Its " : "its ") + w; });
+    return s;
+  }
+  function embedAnswer(text){
+    var s = polishAnswer(text).replace(/[.!?]+$/, "");
+    if(!s) return "";
+    return s.charAt(0).toLowerCase() + s.slice(1);
+  }
+  function detectPronoun(d){
+    var t = (d.description + " " + d.power + " " + d.weakness + " " + d.quote + " " + d.poem).toLowerCase();
+    var he = (t.match(/\b(he|him|his|himself)\b/g) || []).length;
+    var she = (t.match(/\b(she|hers?|herself)\b/g) || []).length;
+    if(he > she && he > 0) return { subj:"he", obj:"him", poss:"his", self:"himself" };
+    if(she > he) return { subj:"she", obj:"her", poss:"her", self:"herself" };
+    return { subj:"it", obj:"it", poss:"its", self:"itself" };
+  }
+
+  /* ---- vocabulary ---- */
+  var GENERIC_WORDS = ["cool","nice","good","bad","sad","interesting","something","stuff","things","thing","okay","ok","fine","normal","random","whatever"];
+  var VISUAL_WORDS = ["hunched","spotlight","shadow","shadows","light","dark","round","huge","tiny","small","giant","curved","sharp","soft","heavy","bright","dim","cold","warm","glow","glowing","close-up","closeup","wide","narrow","tall","thick","thin","pale","deep","frame","framed","still","slow","curl","curled","fold","folded","lean","leaning","stand","standing","kneel","stare","gaze","tremble","shoulders","hands","eyes","mouth","spine","chest","feet","face","posture","silhouette","texture","stone","smoke","stars","rain","fog","storm","cloud","clouds","sun","moon","gold","golden","blue","red","orange","grey","gray","green","violet","purple","black","white","silver","amber","crimson","inward","downward","upward","behind","beneath","above","low","high"];
+  var EMOTION_WORDS = ["fear","afraid","longing","lonely","loneliness","alone","hope","hopeful","dread","joy","shame","grief","pressure","restless","anxious","anxiety","calm","quiet","anger","angry","love","doubt","curious","curiosity","wonder","tired","hidden","secret","trapped","free","lost","waiting","yearning","aching","proud","fragile","brave","gentle"];
+  var STOP_WORDS = ["the","a","an","and","or","but","of","to","in","it","its","is","are","was","be","been","that","this","with","for","on","at","as","he","she","his","her","hers","they","them","their","can","cannot","cant","not","no","yes","i","my","me","we","you","your","have","has","had","do","does","will","would","could","should","from","by","into","like","what","when","where","who","how","why","there","then","than","too","very","also","just","one","own","if","because","so","about","up","down","out","off","over","all","some","any","more","most","other","him","himself","itself","herself","asks","ask"];
+
+  var THEME_KEYWORDS = {
+    seeking: ["question","questions","curious","curiosity","ask","asks","asking","seek","seeks","search","searching","wonder","wonders","explore","why","answer","answers"],
+    fear: ["fear","fears","afraid","scared","hide","hides","hiding","avoid","avoids","anxious","nervous","doubt","doubts","dread"],
+    giving: ["help","helps","helping","protect","protects","give","gives","giving","generate","generates","heal","heals","care","cares","guard","guards","save","saves","others","people","kind"],
+    wound: ["cannot","can't","unable","never","lost","broken","wound","wounded","hurt","fail","fails","alone","empty"],
+    making: ["make","makes","create","creates","build","builds","draw","draws","paint","paints","write","writes","imagine","imagines","invent","unfinished","world","worlds","dream","dreams"],
+    vanishing: ["quiet","silent","silence","small","invisible","disappear","disappears","vanish","vanishes","unseen","shy","whisper","whispers","fade","fades"],
+    power: ["control","controls","rule","rules","strong","strongest","giant","huge","storm","storms","fire","king","queen","command","commands","crush","unstoppable"],
+    weight: ["heavy","carry","carries","carrying","weight","stuck","tired","slow","burden","anchor","drag"]
+  };
+  function detectThemes(text){
+    var toks = tokensOf(text);
+    var hits = [];
+    for(var theme in THEME_KEYWORDS){
+      if(THEME_KEYWORDS.hasOwnProperty(theme)){
+        var n = countIn(toks, THEME_KEYWORDS[theme]);
+        if(n > 0) hits.push({ theme: theme, hits: n });
+      }
+    }
+    hits.sort(function(a, b){ return b.hits - a.hits; });
+    return hits;
+  }
+
+  /* ---- archetype ---- */
+  var ROLE_BY_THEME = {
+    seeking: ["The Seeker","The Question-Bearer","The Wanderer of Doors"],
+    giving: ["The Guardian","The Giver","The Keeper of Others"],
+    making: ["The Maker","The Builder of Almosts","The Dreamwright"],
+    power: ["The Ruler","The Storm-Holder","The Giant"],
+    vanishing: ["The Vanishing Witness","The Quiet One","The Unseen"],
+    weight: ["The Bearer","The Carrier of Weather"],
+    fear: ["The Hidden One","The Trembling Lantern"],
+    wound: ["The Open-Handed","The Unmended"]
+  };
+  var CLAUSE_BY_THEME = {
+    fear: ["Who Fears the Door","Who Fears the Answer","Between Gift and Fear"],
+    wound: ["with an Open Wound","Who Cannot Mend Itself"],
+    seeking: ["Who Cannot Find Its Own Answer","Lost Inside Its Own Question"],
+    vanishing: ["Whom No One Sees","Who Speaks in Silence"],
+    weight: ["Who Cannot Set It Down","Beneath Invisible Weather"],
+    making: ["of Unfinished Worlds"],
+    power: ["of an Unstable Kingdom"],
+    giving: ["Who Keeps Nothing"]
+  };
+  var SHAPE_ROLES = { hands:"The Bearer", mouth:"The Silent One", feet:"The Rooted One", eyes:"The Witness", shadow:"The Small Giant", round:"The Full Vessel" };
+  function buildArchetype(d, rng){
+    var powerThemes = detectThemes(d.power + " " + d.description + " " + d.poem);
+    var weakThemes = detectThemes(d.weakness + " " + d.mainEmotion);
+    var role = null, clause = null;
+    if(powerThemes.length && ROLE_BY_THEME[powerThemes[0].theme]) role = pick(ROLE_BY_THEME[powerThemes[0].theme], rng);
+    if(!role && d.shape && SHAPE_ROLES[d.shape]) role = SHAPE_ROLES[d.shape];
+    if(!role) role = "The Unwritten Figure";
+    if(weakThemes.length && CLAUSE_BY_THEME[weakThemes[0].theme]) clause = pick(CLAUSE_BY_THEME[weakThemes[0].theme], rng);
+    if(!clause && powerThemes.length > 1 && CLAUSE_BY_THEME[powerThemes[1].theme]) clause = pick(CLAUSE_BY_THEME[powerThemes[1].theme], rng);
+    if(!clause) clause = (d.weakness || d.power) ? pick(["Between Two Weathers","Without a Map"], rng) : "";
+    var mainTheme = powerThemes.length ? powerThemes[0].theme : (weakThemes.length ? weakThemes[0].theme : "default");
+    return { title: clause ? role + " " + clause : role, mainTheme: mainTheme };
+  }
+
+  /* ---- contradiction ---- */
+  function contentStems(text){
+    var toks = tokensOf(text), out = [];
+    for(var i = 0; i < toks.length; i++){
+      var w = toks[i];
+      if(STOP_WORDS.indexOf(w) !== -1 || w.length < 4) continue;
+      out.push(w.replace(/s$/, ""));
+    }
+    return out;
+  }
+  function detectContradiction(d, pron){
+    if(!d.power && !d.weakness) return { kind:"missing", text:"The card cannot show its central tension yet — the power and the weakness are still unwritten." };
+    if(!d.weakness) return { kind:"half", text:"A gift with no stated cost is only half a card. What does this power take from " + pron.obj + "?" };
+    if(!d.power) return { kind:"half", text:"A wound with no gift beside it is only half a card. What does this character still manage to give?" };
+    var ps = contentStems(d.power), ws = contentStems(d.weakness);
+    var shared = [];
+    for(var i = 0; i < ps.length; i++){ if(ws.indexOf(ps[i]) !== -1 && shared.indexOf(ps[i]) === -1) shared.push(ps[i]); }
+    var outward = /\b(others|people|world|them|everyone|anybody|anyone)\b/i.test(d.power);
+    var inward = /\b(itself|himself|herself|myself|own|alone|cannot|can't|unable|never)\b/i.test(d.weakness);
+    if(shared.length){
+      return { kind:"mirror", text:"What " + pron.subj + " gives the world — " + shared[0] + (shared[0].slice(-1) === "s" ? "" : "s") + " — is exactly what " + pron.subj + " cannot claim for " + pron.self + ". The gift and the wound are the same shape." };
+    }
+    if(outward && inward){
+      return { kind:"outward-inward", text:"The strength moves outward toward other people while the wound stays locked inside. " + (pron.subj === "it" ? "It" : pron.subj.charAt(0).toUpperCase() + pron.subj.slice(1)) + " creates movement in others and stays suspended " + pron.self + "." };
+    }
+    return { kind:"tension", text:"The card holds a quieter tension: what " + pron.subj + " offers (" + embedAnswer(d.power) + ") sits beside what it costs (" + embedAnswer(d.weakness) + "), and neither has agreed to make peace." };
+  }
+
+  /* ---- per-answer analysis & scores ---- */
+  var FIELD_META = {
+    scene1Emotion: { label:"Scene 1 emotion", step:2, kind:"abstract" },
+    scene1Truth: { label:"Scene 1 — why unrealistic feels honest", step:2, kind:"abstract" },
+    scene1Camera: { label:"Camera focus", step:2, kind:"visual" },
+    shapeCharacter: { label:"Shape Lab character idea", step:3, kind:"abstract" },
+    invisibleWeather: { label:"Invisible weather", step:4, kind:"abstract" },
+    moodWeather: { label:"Mood weather", step:4, kind:"visual" },
+    scene2ColorLight: { label:"Museum color & lighting", step:4, kind:"visual" },
+    animeEmotionDesign: { label:"Anime design idea", step:5, kind:"visual" },
+    animeEmotionWhy: { label:"Easiest emotion & why", step:5, kind:"abstract" },
+    realisticLie: { label:"The realistic lie", step:6, kind:"abstract" },
+    smallerThanFeeling: { label:"“Smaller than what I feel”", step:6, kind:"abstract" },
+    scene3Posture: { label:"Kai's posture", step:6, kind:"visual" },
+    poemText: { label:"Poem", step:7, kind:"line" },
+    characterName: { label:"Character name", step:8, kind:"line" },
+    mainEmotion: { label:"Main emotion", step:8, kind:"abstract" },
+    bodyShape: { label:"Body shape", step:8, kind:"shape" },
+    characterPower: { label:"Power", step:8, kind:"abstract" },
+    characterWeakness: { label:"Weakness", step:8, kind:"abstract" },
+    colorMood: { label:"Color / mood", step:8, kind:"visual" },
+    bestPoemLine: { label:"Best poem line", step:8, kind:"line" },
+    characterDescription: { label:"Description", step:8, kind:"abstract" },
+    finalReflection: { label:"Final reflection", step:8, kind:"abstract" }
+  };
+  var VISUAL_FIELDS = ["bodyShape","scene1Camera","scene2ColorLight","scene3Posture","colorMood","characterDescription","bestPoemLine","shapeCharacter","animeEmotionDesign"];
+  var WEAK_CANDIDATES = ["bodyShape","characterPower","characterWeakness","colorMood","mainEmotion","scene1Camera","scene2ColorLight","scene3Posture","characterDescription","bestPoemLine"];
+
+  function analyzeAnswers(){
+    var stats = {};
+    for(var id in FIELD_META){
+      if(!FIELD_META.hasOwnProperty(id)) continue;
+      var text = (appState[id] || "").trim();
+      var toks = tokensOf(text);
+      var concrete = countIn(toks, VISUAL_WORDS);
+      var emotional = countIn(toks, EMOTION_WORDS);
+      var generic = countIn(toks, GENERIC_WORDS);
+      var quality;
+      if(!text){ quality = -10; }
+      else {
+        quality = concrete * 2.2 + emotional * 1.4 - generic * 2.5 + Math.min(toks.length, 10) * 0.15;
+        if(concrete > 0 && emotional > 0) quality += 1.5;
+        if(toks.length <= 2 && concrete === 0 && emotional === 0) quality -= 3;
+      }
+      stats[id] = { id:id, text:text, toks:toks, concrete:concrete, emotional:emotional, generic:generic, quality:quality, answered: !!text };
+    }
+    return stats;
+  }
+
+  function computeScores(d, stats, contradiction){
+    var i, id, st;
+    var concreteTotal = 0, genericTotal = 0, emotionTotal = 0, answeredVisual = 0, vagueVisual = 0;
+    for(i = 0; i < VISUAL_FIELDS.length; i++){
+      st = stats[VISUAL_FIELDS[i]];
+      if(st.answered){
+        answeredVisual++;
+        concreteTotal += st.concrete;
+        if(st.concrete === 0 && st.toks.length < 4) vagueVisual++;
+      }
+    }
+    for(id in stats){
+      if(stats.hasOwnProperty(id) && stats[id].answered){
+        genericTotal += stats[id].generic;
+        emotionTotal += stats[id].emotional;
+      }
+    }
+    var visual = 12 + answeredVisual * 4 + Math.min(concreteTotal, 9) * 6 - genericTotal * 6 - vagueVisual * 4;
+
+    var mainToks = contentStems(d.mainEmotion);
+    var echoText = (d.colorMood + " " + d.moodWeather + " " + d.finalPosture + " " + d.description).toLowerCase();
+    var echoes = 0;
+    for(i = 0; i < mainToks.length; i++){ if(echoText.indexOf(mainToks[i]) !== -1) echoes++; }
+    var coherence = 15 + Math.min(emotionTotal, 6) * 5 + Math.min(echoes, 3) * 6 - genericTotal * 5;
+    if(contradiction.kind === "mirror") coherence += 18;
+    else if(contradiction.kind === "outward-inward") coherence += 14;
+    else if(contradiction.kind === "tension") coherence += 8;
+    else coherence -= 12;
+    if(!d.power) coherence -= 8;
+    if(!d.weakness) coherence -= 8;
+    if(!d.mainEmotion) coherence -= 6;
+
+    var seen = {}, uniqueLong = 0, crossPairs = 0, freq = {};
+    for(id in stats){
+      if(!stats.hasOwnProperty(id) || !stats[id].answered) continue;
+      st = stats[id];
+      if(st.concrete > 0 && st.emotional > 0) crossPairs++;
+      var fieldSeen = {};
+      for(i = 0; i < st.toks.length; i++){
+        var w = st.toks[i];
+        if(STOP_WORDS.indexOf(w) !== -1) continue;
+        if(w.length >= 6 && !seen[w]){ seen[w] = true; uniqueLong++; }
+        if(!fieldSeen[w]){ fieldSeen[w] = true; freq[w] = (freq[w] || 0) + 1; }
+      }
+    }
+    var repetition = 0;
+    for(var w2 in freq){ if(freq.hasOwnProperty(w2) && freq[w2] >= 4) repetition++; }
+    var originality = 12 + Math.min(uniqueLong, 17) * 2 + Math.min(crossPairs, 4) * 5 - Math.min(repetition, 3) * 6 - genericTotal * 4;
+    if(contradiction.kind === "mirror") originality += 8;
+
+    function clampScore(n){ return Math.max(3, Math.min(96, Math.round(n))); }
+    return { visual: clampScore(visual), coherence: clampScore(coherence), originality: clampScore(originality) };
+  }
+
+  /* ---- judgment ---- */
+  function findStrongest(stats){
+    var best = null;
+    for(var id in stats){
+      if(!stats.hasOwnProperty(id) || !stats[id].answered) continue;
+      if(!best || stats[id].quality > best.quality) best = stats[id];
+    }
+    return best;
+  }
+  function findWeakest(stats){
+    var worst = null;
+    for(var i = 0; i < WEAK_CANDIDATES.length; i++){
+      var st = stats[WEAK_CANDIDATES[i]];
+      if(!worst || st.quality < worst.quality) worst = st;
+    }
+    return worst;
+  }
+  function strongestReason(st, contradiction){
+    if((st.id === "characterWeakness" || st.id === "characterPower") && contradiction.kind === "mirror")
+      return "it mirrors the power and creates a meaningful contradiction";
+    if(st.concrete >= 2) return "it turns an idea into something the eye can actually see";
+    if(st.emotional >= 1 && st.concrete >= 1) return "it fuses a precise feeling with a visible detail";
+    if(st.emotional >= 1) return "it names a precise feeling instead of a mood-word";
+    return "it commits to a specific choice instead of a safe one";
+  }
+  function weakestAdvice(st){
+    if(!st.answered) return "It's still blank. Even one specific line changes the whole card.";
+    var kind = FIELD_META[st.id].kind;
+    if(kind === "shape") return "It's visually clear but conceptually unfinished — what should this shape communicate: safety, softness, appetite, confinement, or excess?";
+    if(kind === "visual") return "Be exact: name a direction, a temperature, a distance, or the one detail the eye lands on first.";
+    if(kind === "line") return "Read it aloud. If it explains instead of showing, trade one abstract word for one image.";
+    return "It explains a concept but doesn't yet make an image. Translate it into posture, expression, movement, lighting, scale, or a symbolic object.";
+  }
+
+  /* ---- reading ---- */
+  var CLOSINGS = {
+    seeking: ["Curiosity can be generous — and it can also be a hiding place, when the seeker fears what an answer might demand.","A question given away is a gift; a question kept inside is a door. The card asks which one this figure is guarding."],
+    fear: ["Fear is not the opposite of the gift; it is the price the gift keeps asking.","What the figure hides from is painted on the card anyway — hiding is also a shape."],
+    giving: ["A hand that only gives never learns what it is allowed to receive.","Generosity this constant can become a way of never being looked at directly."],
+    wound: ["The wound is not the end of the card; it is the ink the card was drawn with.","What cannot be fixed can still be carried well — that is what the card suspects."],
+    making: ["An unfinished world is not a failure; it is a promise the maker has not yet dared to keep.","Every maker builds a room they are afraid to enter. This card shows the door."],
+    vanishing: ["Being unseen is a power and a sentence — the card refuses to say which.","The quietest figure in the gallery is the one the paintings watch back."],
+    power: ["A kingdom this heavy is held up by something soft. The card suggests looking there.","Strength that cannot rest is not strength; it is a held breath."],
+    weight: ["It has carried the weight so long it now mistakes the weight for its own body.","Some burdens are anchors and some are ballast; the card cannot yet tell which this is."],
+    "default": ["The card holds more than the figure is ready to admit — it will wait.","Every exaggeration on this card is a truth that ordinary proportions could not hold."]
+  };
+  var LENS_READING = {
+    animation: "Seen through the Animation lens, every choice here is a pose held one frame before movement.",
+    character: "Seen through the Character Design lens, every stat on this card is a silhouette decision.",
+    emotion: "Seen through the Emotion lens, this card is a feeling that finally got a body.",
+    poetry: "Seen through the Poetry lens, this card is a poem that learned to stand up.",
+    strange: "Seen through the Strange Art lens, the card's strangeness is exactly where its honesty lives."
+  };
+  function buildReading(d, pron, archetype, contradiction, rng){
+    var out = [];
+    var Poss = pron.poss.charAt(0).toUpperCase() + pron.poss.slice(1);
+    var opener = d.name ? d.name + " enters the frame." : "A figure enters the frame, still unnamed.";
+    if(d.power) opener += " " + Poss + " gift moves outward: " + embedAnswer(d.power) + ".";
+    else opener += " " + Poss + " gift has not been written down yet — the card shows open, waiting hands.";
+    out.push(opener);
+    if(d.weakness) out.push(Poss + " wound stays close: " + embedAnswer(d.weakness) + ".");
+    out.push(contradiction.text);
+    var atmoParts = [];
+    if(d.colorMood) atmoParts.push("the air around " + pron.obj + " is " + embedAnswer(d.colorMood));
+    else if(d.moodWeather) atmoParts.push("the weather inside " + pron.obj + " is " + embedAnswer(d.moodWeather));
+    if(d.museumLighting) atmoParts.push("the room is lit by " + embedAnswer(d.museumLighting));
+    if(atmoParts.length){
+      var atmo = atmoParts.join(", and ");
+      out.push(atmo.charAt(0).toUpperCase() + atmo.slice(1) + ".");
+    }
+    if(d.quote) out.push("Beneath the portrait one line is inscribed: “" + polishAnswer(d.quote).replace(/[.]+$/, "") + ".”");
+    out.push(pick(CLOSINGS[archetype.mainTheme] || CLOSINGS["default"], rng));
+    if(d.lens && LENS_READING[d.lens]) out.push(LENS_READING[d.lens]);
+    return out;
+  }
+
+  /* ---- evidence ---- */
+  var EVIDENCE_ORDER = ["bodyShape","characterPower","characterWeakness","scene2ColorLight","scene3Posture","scene1Camera","colorMood","bestPoemLine","mainEmotion"];
+  var EVIDENCE_TPL = {
+    bodyShape: "The body shape establishes the first impression: ",
+    characterPower: "The power determines what the character gives the world: ",
+    characterWeakness: "The weakness reveals the cost of that gift: ",
+    scene2ColorLight: "The lighting sets the emotional atmosphere: ",
+    scene3Posture: "The posture decides how the character meets the viewer: ",
+    scene1Camera: "The camera choice controls what we notice first: ",
+    colorMood: "The color carries the mood beneath the surface: ",
+    bestPoemLine: "The chosen line becomes the card's inscription: ",
+    mainEmotion: "The named emotion tunes every other choice: "
+  };
+  function buildEvidence(){
+    var items = [];
+    for(var i = 0; i < EVIDENCE_ORDER.length && items.length < 5; i++){
+      var id = EVIDENCE_ORDER[i];
+      var v = (appState[id] || "").trim();
+      if(v) items.push(EVIDENCE_TPL[id] + "“" + polishAnswer(v) + "”");
+    }
+    if(!items.length) items.push("No answers yet — every empty question is a blank region on the card.");
+    return items;
+  }
+
+  /* ---- artwork prompt ---- */
+  function buildArtworkPrompt(d, contradiction){
+    var p = [];
+    p.push("A complete vertical character portrait, Botero-inspired: monumental rounded volume, exaggerated bodily proportions, sculptural weight, restrained theatricality, painterly dimensional shading, museum-like composition.");
+    if(d.bodyShape) p.push("The figure is built from " + embedAnswer(d.bodyShape) + ", pushed toward monumental roundness.");
+    else if(d.shape && SHAPES[d.shape]) p.push("The figure is built around " + SHAPES[d.shape].frameLabel + ", pushed toward monumental roundness.");
+    var pw = d.power.toLowerCase();
+    if(/question|curious|ask|wonder/.test(pw)) p.push("Its visible power: small luminous question-shaped forms emerge from the hands and drift outward toward unseen others.");
+    else if(/light|glow|sun|lantern|star|shine/.test(pw)) p.push("Its visible power: a soft radiance spills from the open hands, brightening everything except the figure itself.");
+    else if(/protect|guard|shield|help|hold|carry|save/.test(pw)) p.push("Its visible power: the arms curve outward as if sheltering something unseen.");
+    else if(d.power) p.push("Its visible power, shown as glowing forms leaving the hands: " + embedAnswer(d.power) + ".");
+    var wk = d.weakness.toLowerCase();
+    if(/cannot|can't|unable|never|lock|hidden|secret|trap|answer/.test(wk)) p.push("Its visible weakness: one dark unanswered symbol stays sealed inside the chest, and the figure's gaze avoids it.");
+    else if(/stuck|heavy|slow|tired|chain/.test(wk)) p.push("Its visible weakness: a heavy ring of shadow circles the ankles.");
+    else if(d.weakness) p.push("Its visible weakness, kept close to the body as a single dark shape: " + embedAnswer(d.weakness) + ".");
+    if(d.colorMood) p.push("Dominant palette drawn from " + embedAnswer(d.colorMood) + ".");
+    if(d.mainEmotion || d.moodWeather) p.push("Emotional atmosphere: " + embedAnswer(d.mainEmotion || d.moodWeather) + ".");
+    p.push("Posture: " + (d.finalPosture ? embedAnswer(d.finalPosture) : "planted, frontal, carrying invisible weight") + ".");
+    p.push("Lighting: " + (d.museumLighting ? embedAnswer(d.museumLighting) : "quiet museum light from above") + ".");
+    p.push("Camera focus: " + (d.animatorFocus ? embedAnswer(d.animatorFocus) : "a still, frontal museum framing") + ".");
+    p.push("Implied movement: " + (/drift|walk|run|fly|float|dance|move|wander/.test((d.power + " " + d.description + " " + d.poem).toLowerCase()) ? "a slow drift of the surrounding forms" : "an almost-motion held in stillness") + ".");
+    var symbol = "a small locked box resting where the heart would be";
+    if(contradiction.kind === "mirror") symbol = "one object that is simultaneously the gift and the wound, held at arm's length";
+    else if(/light|glow/.test(pw)) symbol = "a lantern that lights everything except its bearer";
+    else if(/door|open|answer/.test(wk)) symbol = "an unopened door small enough to hold";
+    p.push("One memorable symbolic object embodies the unresolved contradiction: " + symbol + ".");
+    if(d.lens === "animation") p.push("Composed like a key animation pose: silhouette-first, readable at a glance, one frame before movement.");
+    else if(d.lens === "poetry") p.push("Composed like an illustrated poem: generous negative space, one dominant image.");
+    else if(d.lens === "character") p.push("Composed as a character design sheet's hero portrait: strong silhouette on a plain stage.");
+    else if(d.lens === "emotion") p.push("Composed so the emotion arrives before the subject does.");
+    else if(d.lens === "strange") p.push("Composed with one quietly impossible element that feels truer than realism.");
+    p.push("No written text inside the image. No watermark. No UI elements.");
+    return p.join(" ");
+  }
+
+  /* ---- SVG fallback ---- */
+  function hexToRgb(h){ h = h.replace("#",""); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; }
+  function rgbToHex(r,g,b){
+    function c(v){ v = Math.max(0, Math.min(255, Math.round(v))); return ("0" + v.toString(16)).slice(-2); }
+    return "#" + c(r) + c(g) + c(b);
+  }
+  function mixHex(h1, h2, f){
+    var a = hexToRgb(h1), b = hexToRgb(h2);
+    return rgbToHex(a[0] + (b[0]-a[0])*f, a[1] + (b[1]-a[1])*f, a[2] + (b[2]-a[2])*f);
+  }
+  function shadeHex(h, f){ return f >= 0 ? mixHex(h, "#ffffff", f) : mixHex(h, "#000000", -f); }
+
+  function buildFallbackSvg(d){
+    var rng = makeRng(hashString(JSON.stringify([d.name,d.bodyShape,d.power,d.weakness,d.colorMood,d.finalPosture,d.museumLighting,d.animatorFocus,d.lens,d.shape])) + revealSeed * 7919);
+    var base = colorWordToHex(d.colorMood || d.moodWeather);
+    var lightT = (d.museumLighting + " " + d.colorMood + " " + d.moodWeather).toLowerCase();
+    var bodyT = (d.bodyShape + " " + d.description).toLowerCase();
+    var postureT = (d.finalPosture + " " + bodyT).toLowerCase();
+    var powerT = d.power.toLowerCase();
+    var weakT = d.weakness.toLowerCase();
+    var emoT = (d.mainEmotion + " " + d.sceneEmotion).toLowerCase();
+    var focusT = d.animatorFocus.toLowerCase();
+    var isAnim = d.lens === "animation";
+
+    var cold = /cold|blue|grey|gray|pale|ice|winter|moon|silver/.test(lightT);
+    var warm = /warm|gold|amber|orange|yellow|sun|candle|fire|burn/.test(lightT);
+    var dim = /dim|dark|shadow|night|low|dusk/.test(lightT);
+    var wall = cold ? "#1c2634" : warm ? "#2e2517" : dim ? "#121220" : "#1f1f2b";
+    var spot = cold ? "#a9c2e6" : warm ? "#ecc27b" : "#cfc4ea";
+    var skin = mixHex(base, "#d9b08c", 0.55);
+    var accent = mixHex(base, "#ffffff", 0.4);
+
+    var hunched = /hunch|fold|curl|slump|bow|collaps|inward|shrink|bent|down/.test(postureT);
+    var roundBoost = (d.shape === "round") || /round|big|heavy|large|full|wide|soft/.test(bodyT);
+    var torsoRx = roundBoost ? 178 : 140;
+    var bigHands = (d.shape === "hands") || /hand/.test(bodyT + " " + powerT);
+    var handR = bigHands ? 44 : 27;
+    var bigEyes = (d.shape === "eyes") || /eye/.test(bodyT);
+    var eyeR = bigEyes ? 15 : 8;
+    var tinyMouth = (d.shape === "mouth") || /silent|quiet|mute|small mouth|tiny mouth/.test(bodyT + " " + weakT);
+    var bigFeet = (d.shape === "feet") || /feet|foot|planted|stuck/.test(bodyT + " " + postureT);
+    var bigShadow = (d.shape === "shadow") || /shadow/.test(bodyT);
+
+    var sad = /sad|grief|lonely|heavy|tired|loss|sorrow/.test(emoT);
+    var afraid = /fear|afraid|anxious|nervous|scared|dread|worry/.test(emoT);
+    var glad = /joy|happy|hope|excite|curious|wonder|warm/.test(emoT);
+    if(afraid) eyeR += 3;
+
+    var headTilt = hunched ? 9 : 3;
+    var headY = hunched ? 286 : 260;
+    var qTheme = /question|curious|ask|wonder|why/.test(powerT);
+    var lightTheme = /light|glow|sun|lantern|star|shine/.test(powerT);
+    var lockTheme = /cannot|can't|unable|never|lock|hidden|secret|trap|answer/.test(weakT);
+    var stuckTheme = /stuck|heavy|slow|tired|chain/.test(weakT);
+    var movement = /drift|walk|run|fly|float|dance|move|wander/.test(powerT + " " + bodyT + " " + d.poem.toLowerCase());
+    var focusHands = /hand/.test(focusT);
+    var focusFace = /face|eye|head|mouth|expression/.test(focusT);
+    var spotCx = focusHands ? 300 + torsoRx + 20 : 300;
+    var spotCy = focusFace ? headY : (focusHands ? 615 : 390);
+
+    var s = [];
+    s.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Illustrated character portrait generated from the answers">');
+    s.push('<defs>');
+    s.push('<radialGradient id="rvlSpot" cx="0.5" cy="0.5" r="0.6"><stop offset="0" stop-color="' + spot + '" stop-opacity="' + (isAnim ? 0.5 : 0.34) + '"/><stop offset="1" stop-color="' + spot + '" stop-opacity="0"/></radialGradient>');
+    s.push('<radialGradient id="rvlBody" cx="0.38" cy="0.28" r="1"><stop offset="0" stop-color="' + shadeHex(base, 0.45) + '"/><stop offset="0.55" stop-color="' + base + '"/><stop offset="1" stop-color="' + shadeHex(base, -0.38) + '"/></radialGradient>');
+    s.push('<radialGradient id="rvlHead" cx="0.38" cy="0.3" r="1"><stop offset="0" stop-color="' + shadeHex(skin, 0.35) + '"/><stop offset="0.6" stop-color="' + skin + '"/><stop offset="1" stop-color="' + shadeHex(skin, -0.32) + '"/></radialGradient>');
+    s.push('<filter id="rvlBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>');
+    s.push('</defs>');
+    s.push('<rect width="600" height="800" fill="' + wall + '"/>');
+    var sceneTilt = d.lens === "strange" ? ' transform="rotate(-2 300 400)"' : "";
+    s.push('<g' + sceneTilt + '>');
+    s.push('<ellipse cx="' + spotCx + '" cy="' + spotCy + '" rx="330" ry="430" fill="url(#rvlSpot)"/>');
+    s.push('<rect y="690" width="600" height="110" fill="' + shadeHex(wall, -0.35) + '"/>');
+    if(d.lens === "poetry"){ for(var pl = 0; pl < 3; pl++) s.push('<rect x="58" y="' + (116 + pl * 30) + '" width="' + (200 - pl * 42) + '" height="3" rx="1.5" fill="rgba(255,255,255,0.10)"/>'); }
+    if(d.lens === "emotion") s.push('<circle cx="300" cy="480" r="272" fill="none" stroke="' + accent + '" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="4 12"/>');
+    if(d.lens === "character") s.push('<rect x="176" y="752" width="248" height="26" rx="7" fill="' + shadeHex(wall, -0.5) + '"/>');
+    if(bigShadow) s.push('<ellipse cx="330" cy="430" rx="155" ry="305" fill="#000" opacity="0.28" filter="url(#rvlBlur)"/>');
+    s.push('<ellipse cx="300" cy="742" rx="' + (bigShadow ? 250 : torsoRx + 42) + '" ry="' + (bigShadow ? 44 : 26) + '" fill="#000" opacity="' + (bigShadow ? 0.5 : 0.36) + '" filter="url(#rvlBlur)"/>');
+    s.push('<ellipse cx="238" cy="738" rx="' + (bigFeet ? 66 : 44) + '" ry="20" fill="' + shadeHex(base, -0.45) + '"/>');
+    s.push('<ellipse cx="362" cy="738" rx="' + (bigFeet ? 66 : 44) + '" ry="20" fill="' + shadeHex(base, -0.45) + '"/>');
+    var armTilt = hunched ? 8 : 16;
+    s.push('<ellipse cx="' + (300 - torsoRx + 2) + '" cy="520" rx="34" ry="112" fill="url(#rvlBody)" stroke="' + shadeHex(base, -0.5) + '" stroke-width="3" transform="rotate(' + armTilt + ' ' + (300 - torsoRx + 2) + ' 520)"/>');
+    s.push('<ellipse cx="' + (300 + torsoRx - 2) + '" cy="520" rx="34" ry="112" fill="url(#rvlBody)" stroke="' + shadeHex(base, -0.5) + '" stroke-width="3" transform="rotate(' + (-armTilt) + ' ' + (300 + torsoRx - 2) + ' 520)"/>');
+    s.push('<ellipse cx="300" cy="516" rx="' + torsoRx + '" ry="206" fill="url(#rvlBody)" stroke="' + shadeHex(base, -0.5) + '" stroke-width="3"/>');
+    var handScale = focusHands ? 1.22 : 1;
+    s.push('<circle cx="' + (300 - torsoRx - 24) + '" cy="618" r="' + Math.round(handR * handScale) + '" fill="url(#rvlHead)" stroke="' + shadeHex(skin, -0.4) + '" stroke-width="3"/>');
+    s.push('<circle cx="' + (300 + torsoRx + 24) + '" cy="618" r="' + Math.round(handR * handScale) + '" fill="url(#rvlHead)" stroke="' + shadeHex(skin, -0.4) + '" stroke-width="3"/>');
+    s.push('<g transform="rotate(' + headTilt + ' 300 ' + headY + ')">');
+    s.push('<circle cx="300" cy="' + headY + '" r="' + (focusFace ? 88 : 82) + '" fill="url(#rvlHead)" stroke="' + shadeHex(skin, -0.4) + '" stroke-width="3"/>');
+    s.push('<path d="M 224 ' + (headY - 28) + ' Q 300 ' + (headY - 108) + ' 376 ' + (headY - 28) + ' Q 340 ' + (headY - 62) + ' 300 ' + (headY - 60) + ' Q 260 ' + (headY - 62) + ' 224 ' + (headY - 28) + ' Z" fill="' + shadeHex(base, -0.55) + '"/>');
+    var gazeDx = lockTheme ? -Math.round(eyeR * 0.35) : 0;
+    var gazeDy = lockTheme ? -Math.round(eyeR * 0.25) : 0;
+    if(afraid){
+      s.push('<circle cx="270" cy="' + (headY - 8) + '" r="' + (eyeR + 3) + '" fill="#f5f3fa"/>');
+      s.push('<circle cx="330" cy="' + (headY - 8) + '" r="' + (eyeR + 3) + '" fill="#f5f3fa"/>');
+    }
+    s.push('<circle cx="270" cy="' + (headY - 8) + '" r="' + eyeR + '" fill="#191922"/>');
+    s.push('<circle cx="330" cy="' + (headY - 8) + '" r="' + eyeR + '" fill="#191922"/>');
+    s.push('<circle cx="' + (270 + gazeDx + Math.round(eyeR * 0.3)) + '" cy="' + (headY - 10 + gazeDy) + '" r="' + Math.max(2, Math.round(eyeR * 0.32)) + '" fill="#fff" opacity="0.9"/>');
+    s.push('<circle cx="' + (330 + gazeDx + Math.round(eyeR * 0.3)) + '" cy="' + (headY - 10 + gazeDy) + '" r="' + Math.max(2, Math.round(eyeR * 0.32)) + '" fill="#fff" opacity="0.9"/>');
+    var browTilt = sad ? 7 : afraid ? -6 : 0;
+    s.push('<rect x="252" y="' + (headY - 30) + '" width="34" height="5" rx="2.5" fill="' + shadeHex(skin, -0.5) + '" transform="rotate(' + browTilt + ' 269 ' + (headY - 28) + ')"/>');
+    s.push('<rect x="314" y="' + (headY - 30) + '" width="34" height="5" rx="2.5" fill="' + shadeHex(skin, -0.5) + '" transform="rotate(' + (-browTilt) + ' 331 ' + (headY - 28) + ')"/>');
+    s.push('<circle cx="252" cy="' + (headY + 22) + '" r="15" fill="' + mixHex(skin, "#e0736f", 0.4) + '" opacity="0.5"/>');
+    s.push('<circle cx="348" cy="' + (headY + 22) + '" r="15" fill="' + mixHex(skin, "#e0736f", 0.4) + '" opacity="0.5"/>');
+    var mouthY = headY + 42, mouthHalf = tinyMouth ? 5 : 15;
+    if(glad) s.push('<path d="M ' + (300 - mouthHalf) + ' ' + mouthY + ' Q 300 ' + (mouthY + (tinyMouth ? 5 : 12)) + ' ' + (300 + mouthHalf) + ' ' + mouthY + '" stroke="' + shadeHex(skin, -0.55) + '" stroke-width="5" fill="none" stroke-linecap="round"/>');
+    else if(sad) s.push('<path d="M ' + (300 - mouthHalf) + ' ' + (mouthY + 4) + ' Q 300 ' + (mouthY - (tinyMouth ? 4 : 9)) + ' ' + (300 + mouthHalf) + ' ' + (mouthY + 4) + '" stroke="' + shadeHex(skin, -0.55) + '" stroke-width="5" fill="none" stroke-linecap="round"/>');
+    else if(afraid) s.push('<ellipse cx="300" cy="' + (mouthY + 2) + '" rx="' + Math.max(4, mouthHalf - 4) + '" ry="' + (tinyMouth ? 4 : 8) + '" fill="' + shadeHex(skin, -0.55) + '"/>');
+    else s.push('<rect x="' + (300 - mouthHalf) + '" y="' + mouthY + '" width="' + (mouthHalf * 2) + '" height="5" rx="2.5" fill="' + shadeHex(skin, -0.55) + '"/>');
+    s.push('</g>');
+    if(lockTheme){
+      s.push('<g><rect x="274" y="450" width="52" height="52" rx="10" fill="#0d0d15" stroke="rgba(0,0,0,0.6)" stroke-width="2"/>');
+      s.push('<circle cx="300" cy="470" r="7" fill="' + spot + '" opacity="0.75"/>');
+      s.push('<rect x="297" y="472" width="6" height="16" rx="3" fill="' + spot + '" opacity="0.75"/></g>');
+    } else if(stuckTheme){
+      s.push('<ellipse cx="300" cy="736" rx="96" ry="18" fill="none" stroke="#0d0d15" stroke-width="11" opacity="0.85"/>');
+    } else if(d.weakness){
+      s.push('<circle cx="300" cy="472" r="21" fill="#0d0d15" stroke="rgba(255,255,255,0.09)" stroke-width="2"/>');
+    }
+    var hx = 300 + torsoRx + 24, hy = 618, m;
+    var motifCount = 4 + (isAnim ? 1 : 0);
+    for(m = 0; m < motifCount; m++){
+      var dist = 62 + m * 46 + rng() * 20;
+      var ang = -0.45 - m * 0.4 - rng() * 0.22;
+      var mx = Math.round(hx + Math.cos(ang) * dist * 0.8);
+      var my = Math.round(hy + Math.sin(ang) * dist * 1.15);
+      if(mx > 572) mx = 572 - Math.round(rng() * 40);
+      if(movement || isAnim){
+        s.push('<circle cx="' + (mx - 13) + '" cy="' + (my + 6) + '" r="5" fill="' + accent + '" opacity="0.2"/>');
+        s.push('<circle cx="' + (mx - 25) + '" cy="' + (my + 11) + '" r="4" fill="' + accent + '" opacity="0.1"/>');
+      }
+      if(qTheme){
+        s.push('<g stroke="' + accent + '" stroke-width="4.5" fill="none" stroke-linecap="round" opacity="0.9">');
+        s.push('<path d="M ' + (mx - 8) + ' ' + (my - 8) + ' a 9 9 0 1 1 12 9 q -4 3 -4 8"/></g>');
+        s.push('<circle cx="' + mx + '" cy="' + (my + 16) + '" r="3" fill="' + accent + '" opacity="0.9"/>');
+      } else if(lightTheme){
+        s.push('<circle cx="' + mx + '" cy="' + my + '" r="13" fill="' + spot + '" opacity="0.25"/>');
+        s.push('<circle cx="' + mx + '" cy="' + my + '" r="6" fill="' + spot + '" opacity="0.95"/>');
+      } else if(d.power){
+        s.push('<circle cx="' + mx + '" cy="' + my + '" r="11" fill="' + accent + '" opacity="0.22"/>');
+        s.push('<circle cx="' + mx + '" cy="' + my + '" r="5.5" fill="' + accent + '" opacity="0.9"/>');
+      }
+    }
+    for(m = 0; m < 8; m++){
+      s.push('<circle cx="' + Math.round(30 + rng() * 540) + '" cy="' + Math.round(40 + rng() * 640) + '" r="' + (1.5 + rng() * 1.6).toFixed(1) + '" fill="' + spot + '" opacity="0.14"/>');
+    }
+    s.push('</g>');
+    s.push('<rect x="14" y="14" width="572" height="772" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" rx="10"/>');
+    if(isAnim){
+      s.push('<rect width="600" height="46" fill="#000" opacity="0.5"/>');
+      s.push('<rect y="754" width="600" height="46" fill="#000" opacity="0.5"/>');
+    }
+    s.push('</svg>');
+    return s.join("");
+  }
+
+  /* ---- reveal rendering & artwork flow ---- */
+  function setArtState(state){
+    document.getElementById("artPlaceholder").hidden = state !== "placeholder";
+    document.getElementById("artLoading").hidden = state !== "loading";
+    document.getElementById("artImage").hidden = state !== "image";
+    document.getElementById("artSvgHost").hidden = state !== "svg";
+  }
+  function resetReveal(){
+    artRevealed = false;
+    revealSeed = 0;
+    artBusy = false;
+    document.getElementById("artSvgHost").innerHTML = "";
+    document.getElementById("artErrorBanner").hidden = true;
+    document.getElementById("revealBtn").hidden = false;
+    document.getElementById("reinterpretBtn").hidden = true;
+    setArtState("placeholder");
+  }
+  function generateArtwork(){
+    if(artBusy) return;
+    artBusy = true;
+    var revealBtn = document.getElementById("revealBtn");
+    var reBtn = document.getElementById("reinterpretBtn");
+    revealBtn.disabled = true; reBtn.disabled = true;
+    document.getElementById("artErrorBanner").hidden = true;
+    setArtState("loading");
+    function finish(){
+      artBusy = false;
+      revealBtn.disabled = false; reBtn.disabled = false;
+      revealBtn.hidden = true; reBtn.hidden = false;
+      artRevealed = true;
+    }
+    function showFallback(withError){
+      document.getElementById("artSvgHost").innerHTML = buildFallbackSvg(lastData);
+      setArtState("svg");
+      document.getElementById("artErrorBanner").hidden = !withError;
+      finish();
+    }
+    if(!ART_ENDPOINT){
+      setTimeout(function(){ showFallback(false); }, 450);
+      return;
+    }
+    fetch(ART_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: lastArtPrompt, characterName: lastData.name, lens: lastData.lens })
+    }).then(function(r){
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(j){
+      if(!j || typeof j.imageUrl !== "string" || !j.imageUrl) throw new Error("missing imageUrl");
+      var img = document.getElementById("artImage");
+      img.onload = function(){ setArtState("image"); finish(); };
+      img.onerror = function(){ showFallback(true); };
+      img.src = j.imageUrl;
+    }).catch(function(){ showFallback(true); });
+  }
+  function renderFinalReveal(){
+    var d = normalizeAnswers();
+    lastData = d;
+    var pron = detectPronoun(d);
+    var rng = makeRng(hashString(JSON.stringify(d)) + revealSeed * 104729);
+    var stats = analyzeAnswers();
+    var archetype = buildArchetype(d, rng);
+    var contradiction = detectContradiction(d, pron);
+    var scores = computeScores(d, stats, contradiction);
+    var strongest = findStrongest(stats);
+    var weakest = findWeakest(stats);
+    weakestFieldId = weakest ? weakest.id : null;
+
+    document.getElementById("archetypeTitle").textContent = archetype.title;
+    var readingEl = document.getElementById("tarotReading");
+    readingEl.innerHTML = "";
+    buildReading(d, pron, archetype, contradiction, rng).forEach(function(sentence){
+      var p = document.createElement("p");
+      p.textContent = sentence;
+      readingEl.appendChild(p);
+    });
+    document.getElementById("contradictionText").textContent = contradiction.text;
+
+    function setMeter(valId, fillId, v){
+      document.getElementById(valId).textContent = v;
+      document.getElementById(fillId).style.width = v + "%";
+    }
+    setMeter("meterVisualVal", "meterVisualFill", scores.visual);
+    setMeter("meterCoherenceVal", "meterCoherenceFill", scores.coherence);
+    setMeter("meterOriginalVal", "meterOriginalFill", scores.originality);
+
+    var strongEl = document.getElementById("judgmentStrong");
+    strongEl.innerHTML = "";
+    if(strongest){
+      var sb = document.createElement("strong");
+      sb.textContent = "Strongest answer — " + FIELD_META[strongest.id].label + ": ";
+      strongEl.appendChild(sb);
+      strongEl.appendChild(document.createTextNode("“" + polishAnswer(strongest.text) + "” It works because " + strongestReason(strongest, contradiction) + "."));
+    } else {
+      strongEl.textContent = "No answers yet — the judgment is waiting for its first piece of evidence.";
+    }
+    var weakEl = document.getElementById("judgmentWeak");
+    weakEl.innerHTML = "";
+    if(weakest){
+      var wb = document.createElement("strong");
+      wb.textContent = "Least developed — " + FIELD_META[weakest.id].label + ". ";
+      weakEl.appendChild(wb);
+      weakEl.appendChild(document.createTextNode(weakestAdvice(weakest)));
+    }
+
+    var evEl = document.getElementById("evidenceList");
+    evEl.innerHTML = "";
+    buildEvidence().forEach(function(item){
+      var li = document.createElement("li");
+      li.textContent = item;
+      evEl.appendChild(li);
+    });
+
+    lastArtPrompt = buildArtworkPrompt(d, contradiction);
+    document.getElementById("artPromptView").textContent = lastArtPrompt;
+
+    if(artRevealed){
+      if(ART_ENDPOINT){ generateArtwork(); }
+      else {
+        document.getElementById("artSvgHost").innerHTML = buildFallbackSvg(d);
+        setArtState("svg");
+      }
+    } else {
+      setArtState("placeholder");
+      document.getElementById("revealBtn").hidden = false;
+      document.getElementById("reinterpretBtn").hidden = true;
+    }
+  }
+  function goToWeakest(){
+    if(!weakestFieldId) return;
+    var meta = FIELD_META[weakestFieldId];
+    var fieldId = weakestFieldId;
+    goToStep(meta.step);
+    setTimeout(function(){
+      var el = document.getElementById(fieldId);
+      if(el){ el.focus(); el.scrollIntoView({ behavior:"smooth", block:"center" }); }
+    }, 350);
+  }
+
+  /* ---------------- Teacher mode ---------------- */
+  function toggleTeacherMode(){
+    teacherModeActive = !teacherModeActive;
+    document.body.classList.toggle("teacher-mode", teacherModeActive);
+    teacherToggleBtn.setAttribute("aria-pressed", String(teacherModeActive));
+    teacherToggleBtn.textContent = teacherModeActive ? "Teacher Mode: ON" : "Teacher Mode";
+    if(teacherModeActive){
+      goToStep(9);
+      renderTeacherSummary();
+    }
+    debouncedSave();
+  }
+
+  /* ---------------- Init ---------------- */
+  function init(){
+    setupSpeech();
+    wireLensCards();
+    wireShapeCards();
+    wireStarterChips();
+    wireGenerateFrame();
+    wireMicButtons();
+
+    stage.addEventListener("input", function(e){
+      var id = e.target.id;
+      if(FIELD_IDS.indexOf(id) !== -1){
+        appState[id] = e.target.value;
+        debouncedSave();
+        if(currentStep === 8) updateCardPreview();
+      }
+    });
+
+    document.querySelectorAll(".js-save").forEach(function(b){ b.addEventListener("click", function(){ saveProgress(true); }); });
+    document.querySelectorAll(".js-clear").forEach(function(b){ b.addEventListener("click", clearProgress); });
+    document.querySelectorAll(".js-export").forEach(function(b){ b.addEventListener("click", exportJSON); });
+    document.querySelectorAll(".js-copy").forEach(function(b){ b.addEventListener("click", copySummary); });
+
+    document.getElementById("revealBtn").addEventListener("click", generateArtwork);
+    document.getElementById("reinterpretBtn").addEventListener("click", function(){
+      revealSeed++;
+      renderFinalReveal();
+    });
+    document.getElementById("reviseBtn").addEventListener("click", goToWeakest);
+
+    teacherToggleBtn.addEventListener("click", toggleTeacherMode);
+    backBtn.addEventListener("click", goBack);
+    nextBtn.addEventListener("click", goNext);
+    document.getElementById("heroBeginBtn").addEventListener("click", goNext);
+    dots.forEach(function(d){ d.addEventListener("click", function(){ goToStep(Number(d.dataset.step)); }); });
+
+    var restored = loadProgress();
+    if(!restored) goToStep(0);
+    updateCardPreview();
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
