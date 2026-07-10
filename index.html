@@ -290,6 +290,9 @@
   .review-block h4{ margin:0 0 .4rem; color:var(--amber); font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; }
   .review-block p{ margin:0; color:var(--text-1); white-space:pre-wrap; line-height:1.55; font-size:.94rem; }
   .review-actions{ display:flex; gap:.75rem; flex-wrap:wrap; margin:1.4rem 0; }
+  .share-link-row{ display:flex; gap:.6rem; align-items:center; margin:0 0 1.3rem; max-width:640px; }
+  .share-link-row[hidden]{ display:none; }
+  .share-link-row input{ flex:1; font-size:.85rem; padding:.6rem .8rem; }
   #rawJsonBlock{ margin-top:1.4rem; }
   #rawJsonBlock summary{ cursor:pointer; color:var(--text-2); font-size:.85rem; }
   #rawJsonView{ margin-top:.7rem; min-height:180px; font-family:ui-monospace,Consolas,monospace; font-size:.82rem; }
@@ -438,6 +441,7 @@
     <div class="top-bar-actions">
       <button class="btn btn-ghost js-save" type="button">💾 Save</button>
       <button class="btn btn-ghost js-export" type="button">⇩ Export JSON</button>
+      <button class="btn btn-ghost js-import" type="button">⇪ Import JSON</button>
       <button class="btn btn-ghost js-copy" type="button">⧉ Copy Summary</button>
       <button class="btn btn-ghost btn-danger js-clear" type="button">Clear</button>
       <button id="teacherToggleBtn" class="btn btn-outline" type="button" aria-pressed="false">Teacher Mode</button>
@@ -935,8 +939,15 @@
         <div class="review-actions">
           <button class="btn btn-primary js-copy" type="button">Copy Summary</button>
           <button class="btn btn-secondary js-export" type="button">Export JSON</button>
+          <button class="btn btn-secondary js-import" type="button">Import Saved Session</button>
+          <button class="btn btn-secondary" id="saveOnlineBtn" type="button" hidden>Save Session Online</button>
           <button class="btn btn-ghost js-save" type="button">Save Progress</button>
           <button class="btn btn-ghost btn-danger js-clear" type="button">Clear Saved Progress</button>
+        </div>
+
+        <div class="share-link-row" id="shareLinkRow" hidden>
+          <input type="text" id="shareLinkInput" readonly aria-label="Shareable session link" />
+          <button class="btn btn-ghost" id="copyShareLinkBtn" type="button">Copy Link</button>
         </div>
 
         <div class="review-grid" id="reviewContent"></div>
@@ -958,6 +969,7 @@
 
 </div>
 
+<input type="file" id="importFileInput" accept=".json,application/json" hidden />
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -966,6 +978,17 @@
 
   var STORAGE_KEY = "bryanHumanitiesLab_v1";
   var TOTAL_STEPS = 10;
+  var APP_VERSION = "1.2.0";
+
+  /* ---- Teacher configuration (never shown in the student UI) ----
+     STUDENT_NAME: used in export filenames and online-save metadata.
+     SESSION_ENDPOINT: your Google Apps Script Web App /exec URL. Leave "" to disable
+     online sessions (the button stays hidden). It may also be supplied via
+     window.SESSION_ENDPOINT in a script tag before this one. Put ONLY the /exec URL
+     here — never the Google Sheet URL or any credentials. */
+  var STUDENT_NAME = "Bryan";
+  var SESSION_ENDPOINT = (typeof window.SESSION_ENDPOINT === "string") ? window.SESSION_ENDPOINT : "";
+  var SHARE_BASE_URL = "https://cybervargr.github.io/bryan-humanities-lab/";
 
   var FIELD_IDS = [
     "scene1Emotion","scene1Truth","scene1Camera",
@@ -1053,14 +1076,18 @@
   }
 
   /* ---------------- Persistence ---------------- */
-  function persist(){
+  function currentStateData(){
     var data = {};
     FIELD_IDS.forEach(function(id){ data[id] = appState[id]; });
     data.chosenLens = appState.chosenLens;
     data.chosenShape = appState.chosenShape;
     data.currentStep = currentStep;
     data.teacherMode = teacherModeActive;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return data;
+  }
+
+  function persist(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentStateData()));
   }
 
   function saveProgress(showFeedback){
@@ -1074,45 +1101,149 @@
     saveTimer = setTimeout(persist, 500);
   }
 
+  function applyStateData(data){
+    FIELD_IDS.forEach(function(id){
+      appState[id] = (typeof data[id] === "string") ? data[id] : "";
+      var el = document.getElementById(id);
+      if(el) el.value = appState[id];
+    });
+    appState.chosenLens = (data.chosenLens && LENSES[data.chosenLens]) ? data.chosenLens : "";
+    appState.chosenShape = (data.chosenShape && SHAPES[data.chosenShape]) ? data.chosenShape : "";
+
+    document.querySelectorAll(".pick-card").forEach(function(c){ c.classList.remove("selected"); });
+    var lensResponse = document.getElementById("lensResponse");
+    lensResponse.textContent = "";
+    lensResponse.classList.remove("visible");
+    if(appState.chosenLens){
+      var lensCard = document.querySelector('.pick-card[data-lens="' + appState.chosenLens + '"]');
+      if(lensCard) lensCard.classList.add("selected");
+      showLensResponse(appState.chosenLens);
+    }
+    if(appState.chosenShape){
+      var shapeCard = document.querySelector('.pick-card[data-shape="' + appState.chosenShape + '"]');
+      if(shapeCard) shapeCard.classList.add("selected");
+    }
+
+    teacherModeActive = !!data.teacherMode;
+    document.body.classList.toggle("teacher-mode", teacherModeActive);
+    teacherToggleBtn.textContent = teacherModeActive ? "Teacher Mode: ON" : "Teacher Mode";
+    teacherToggleBtn.setAttribute("aria-pressed", String(teacherModeActive));
+
+    resetReveal();
+    updateCardPreview();
+
+    var step = 0;
+    if(typeof data.currentStep === "number" && data.currentStep >= 0 && data.currentStep < TOTAL_STEPS){
+      step = data.currentStep;
+    }
+    goToStep(step);
+  }
+
   function loadProgress(){
     var raw;
     try{ raw = localStorage.getItem(STORAGE_KEY); } catch(e){ return false; }
     if(!raw) return false;
     try{
-      var data = JSON.parse(raw);
-      FIELD_IDS.forEach(function(id){
-        appState[id] = (typeof data[id] === "string") ? data[id] : "";
-        var el = document.getElementById(id);
-        if(el) el.value = appState[id];
-      });
-      appState.chosenLens = data.chosenLens || "";
-      appState.chosenShape = data.chosenShape || "";
-
-      if(appState.chosenLens && LENSES[appState.chosenLens]){
-        var lensCard = document.querySelector('.pick-card[data-lens="' + appState.chosenLens + '"]');
-        if(lensCard) lensCard.classList.add("selected");
-        showLensResponse(appState.chosenLens);
-      }
-      if(appState.chosenShape && SHAPES[appState.chosenShape]){
-        var shapeCard = document.querySelector('.pick-card[data-shape="' + appState.chosenShape + '"]');
-        if(shapeCard) shapeCard.classList.add("selected");
-      }
-
-      teacherModeActive = !!data.teacherMode;
-      document.body.classList.toggle("teacher-mode", teacherModeActive);
-      teacherToggleBtn.textContent = teacherModeActive ? "Teacher Mode: ON" : "Teacher Mode";
-      teacherToggleBtn.setAttribute("aria-pressed", String(teacherModeActive));
-
-      var step = 0;
-      if(typeof data.currentStep === "number" && data.currentStep >= 0 && data.currentStep < TOTAL_STEPS){
-        step = data.currentStep;
-      }
-      goToStep(step);
+      applyStateData(JSON.parse(raw));
       return true;
     } catch(err){
       console.warn("Could not restore saved progress:", err);
       return false;
     }
+  }
+
+  /* ---------------- Session portability ---------------- */
+  var SESSION_KEYS = FIELD_IDS.concat(["chosenLens","chosenShape","currentStep","teacherMode"]);
+  function validateSessionData(data){
+    if(!data || typeof data !== "object" || Array.isArray(data)) return false;
+    if(data.exportedFrom === "Bryan Humanities Lab: Big Feelings, Big Shapes") return true;
+    var recognized = 0;
+    for(var i = 0; i < SESSION_KEYS.length; i++){
+      if(Object.prototype.hasOwnProperty.call(data, SESSION_KEYS[i])) recognized++;
+    }
+    return recognized >= 5;
+  }
+  function importSessionData(data, sourceLabel){
+    if(!validateSessionData(data)){
+      showToast("Import failed — not a saved lab session. Your answers are untouched.");
+      return false;
+    }
+    applyStateData(data);
+    persist();
+    showToast(sourceLabel + " loaded ✓");
+    return true;
+  }
+  function handleImportFile(file){
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onerror = function(){ showToast("Couldn't read that file. Your answers are untouched."); };
+    reader.onload = function(){
+      var data;
+      try{ data = JSON.parse(reader.result); }
+      catch(e){ showToast("Import failed — that file isn't valid JSON. Your answers are untouched."); return; }
+      importSessionData(data, "Imported session");
+    };
+    reader.readAsText(file);
+  }
+  function generateSessionId(){
+    var bytes = new Uint8Array(16);
+    if(window.crypto && crypto.getRandomValues){ crypto.getRandomValues(bytes); }
+    else { for(var i = 0; i < 16; i++){ bytes[i] = Math.floor(Math.random() * 256); } }
+    var hex = "";
+    for(var j = 0; j < bytes.length; j++){ hex += ("0" + bytes[j].toString(16)).slice(-2); }
+    return hex;
+  }
+  function saveSessionOnline(){
+    if(!SESSION_ENDPOINT){ showToast("Online sessions aren't configured on this copy."); return; }
+    var btn = document.getElementById("saveOnlineBtn");
+    btn.disabled = true;
+    var sessionId = generateSessionId();
+    var payload = {
+      action: "save",
+      sessionId: sessionId,
+      studentName: STUDENT_NAME,
+      classDate: new Date().toISOString().slice(0, 10),
+      appVersion: APP_VERSION,
+      state: currentStateData()
+    };
+    fetch(SESSION_ENDPOINT, { method: "POST", body: JSON.stringify(payload) })
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(j){
+        if(!j || !j.ok) throw new Error("save rejected");
+        document.getElementById("shareLinkInput").value = SHARE_BASE_URL + "?session=" + sessionId;
+        document.getElementById("shareLinkRow").hidden = false;
+        showToast("Session saved online ✓");
+      })
+      .catch(function(){ showToast("Online save failed — nothing was lost. Try again or use Export JSON."); })
+      .then(function(){ btn.disabled = false; });
+  }
+  function copyShareLink(){
+    var v = document.getElementById("shareLinkInput").value;
+    if(!v) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(v).then(function(){ showToast("Link copied ✓"); }).catch(function(){ fallbackCopy(v, "Link copied ✓"); });
+    } else {
+      fallbackCopy(v, "Link copied ✓");
+    }
+  }
+  function maybeLoadSharedSession(){
+    var match = /[?&]session=([a-f0-9]{16,64})(?:&|$)/i.exec(location.search || "");
+    if(!match) return;
+    if(!SESSION_ENDPOINT){
+      showToast("This link contains a shared session, but online sessions aren't configured.");
+      return;
+    }
+    fetch(SESSION_ENDPOINT + "?session=" + encodeURIComponent(match[1]))
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(j){
+        if(!j || !j.ok || !j.state || !validateSessionData(j.state)) throw new Error("not found");
+        if(confirm("Load Bryan's saved session? This will replace the answers currently on this device.")){
+          applyStateData(j.state);
+          persist();
+          showToast("Shared session loaded ✓");
+        }
+      })
+      .catch(function(){ showToast("Couldn't load the shared session — your local answers are untouched."); });
   }
 
   function clearProgress(){
@@ -1141,18 +1272,15 @@
   }
 
   function exportJSON(){
-    var data = {};
-    FIELD_IDS.forEach(function(id){ data[id] = appState[id]; });
-    data.chosenLens = appState.chosenLens;
-    data.chosenShape = appState.chosenShape;
-    data.currentStep = currentStep;
-    data.teacherMode = teacherModeActive;
+    var data = currentStateData();
     data.exportedFrom = "Bryan Humanities Lab: Big Feelings, Big Shapes";
     var blob = new Blob([JSON.stringify(data, null, 2)], { type:"application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "bryan-humanities-lab-progress.json";
+    var dateStr = new Date().toISOString().slice(0, 10);
+    var namePart = STUDENT_NAME ? STUDENT_NAME.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") : "";
+    a.download = "bryan-humanities-lab" + (namePart ? "-" + namePart : "") + "-" + dateStr + ".json";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1226,7 +1354,7 @@
     }
   }
 
-  function fallbackCopy(text){
+  function fallbackCopy(text, successMsg){
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.style.position = "fixed";
@@ -1235,7 +1363,7 @@
     ta.select();
     try{
       document.execCommand("copy");
-      showToast("Emotion Mapped");
+      showToast(successMsg || "Emotion Mapped");
     } catch(e){
       showToast("Copy failed — select text manually");
     }
@@ -2242,6 +2370,18 @@
       }
     });
 
+    var importInput = document.getElementById("importFileInput");
+    document.querySelectorAll(".js-import").forEach(function(b){
+      b.addEventListener("click", function(){ importInput.value = ""; importInput.click(); });
+    });
+    importInput.addEventListener("change", function(){
+      handleImportFile(importInput.files && importInput.files[0]);
+    });
+    var onlineBtn = document.getElementById("saveOnlineBtn");
+    onlineBtn.hidden = !SESSION_ENDPOINT;
+    onlineBtn.addEventListener("click", saveSessionOnline);
+    document.getElementById("copyShareLinkBtn").addEventListener("click", copyShareLink);
+
     document.querySelectorAll(".js-save").forEach(function(b){ b.addEventListener("click", function(){ saveProgress(true); }); });
     document.querySelectorAll(".js-clear").forEach(function(b){ b.addEventListener("click", clearProgress); });
     document.querySelectorAll(".js-export").forEach(function(b){ b.addEventListener("click", exportJSON); });
@@ -2263,6 +2403,7 @@
     var restored = loadProgress();
     if(!restored) goToStep(0);
     updateCardPreview();
+    maybeLoadSharedSession();
   }
 
   if(document.readyState === "loading"){
