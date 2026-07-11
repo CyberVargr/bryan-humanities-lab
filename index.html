@@ -414,6 +414,11 @@
   .reveal-prompts p{ color:var(--text-0); font-size:1.05rem; line-height:1.6; margin:0 0 .9rem; font-style:italic; }
   .revision-delta{ margin:0 0 .7rem; font-size:.9rem; color:var(--cyan); font-style:italic; line-height:1.55; }
   .revision-delta[hidden]{ display:none; }
+  .curator-compare{
+    color:var(--text-0); font-size:.95rem; line-height:1.65; font-style:italic;
+    border-left:3px solid var(--amber); padding-left:1rem; margin:0 0 1rem;
+  }
+  .reveal-prompts textarea{ font-size:.95rem; }
   .follow-up{ margin:.55rem 0 0; font-size:.87rem; color:var(--cyan); font-style:italic; line-height:1.5; }
   .follow-up::before{ content:"↳ "; }
   .progress-whisper{ flex:1; text-align:center; font-size:.82rem; color:var(--text-2); font-style:italic; }
@@ -796,17 +801,26 @@
         <button class="btn btn-secondary" id="generateFrameBtn" type="button">Generate Poem Frame</button>
       </section>
 
-      <!-- 8: FINAL CHARACTER CARD -->
+      <!-- 8: HOLD THE CONTRADICTION (interpretive synthesis; legacy builder fields kept hidden for old saves) -->
       <section class="screen" data-step="8">
-        <h2 class="section-title">Final Character Card</h2>
-        <p class="section-lede">Build an original symbolic character based on your poem. The preview updates as you type.</p>
+        <h2 class="section-title" id="synthTitle">Hold the Contradiction</h2>
+        <p class="section-lede" id="synthLede">The figure already exists in everything you've written. Don't build it — interpret it.</p>
 
-        <div class="card-builder">
+        <div id="synthesisPrompts"></div>
+
+        <div class="prompt-block">
+          <label for="characterName" id="synthNameLabel">Only now — give the figure a name.</label>
+          <input type="text" id="characterName" placeholder="A name that holds the tension" />
+        </div>
+
+        <div class="prompt-block">
+          <label for="bestPoemLine">Which line of your poem should the portrait keep closest?</label>
+          <input type="text" id="bestPoemLine" placeholder="Pull your strongest line" />
+        </div>
+
+        <div id="legacyBuilder" hidden>
+          <div class="card-builder">
           <div>
-            <div class="field-group">
-              <label for="characterName">Character Name</label>
-              <input type="text" id="characterName" placeholder="e.g. The Quiet Furnace" />
-            </div>
             <div class="field-group">
               <label for="mainEmotion">Main Emotion</label>
               <input type="text" id="mainEmotion" placeholder="e.g. pressure, longing, restlessness" />
@@ -826,10 +840,6 @@
             <div class="field-group">
               <label for="colorMood">Color / Mood</label>
               <input type="text" id="colorMood" placeholder="e.g. cold blue, burning orange" />
-            </div>
-            <div class="field-group">
-              <label for="bestPoemLine">Best Line from Poem</label>
-              <input type="text" id="bestPoemLine" placeholder="Pull your strongest line" />
             </div>
             <div class="field-group">
               <label for="characterDescription">One-Sentence Description</label>
@@ -864,6 +874,7 @@
             </div>
             <p class="card-quote" id="previewLine">"..."</p>
             <p class="card-description" id="previewDescription">Description will appear here as you write it.</p>
+          </div>
           </div>
         </div>
 
@@ -924,7 +935,14 @@
             <div class="reveal-prompts" id="revealPrompts" hidden>
               <h4>Look first</h4>
               <p id="revealPromptText"></p>
-              <button class="btn btn-outline" id="revealNextBtn" type="button">Continue</button>
+              <div class="input-row" id="revealInputRow">
+                <textarea id="revealAnswerBox" rows="2" placeholder="Say what you see — there is no wrong answer."></textarea>
+                <button type="button" class="mic-btn" id="revealMicBtn" data-target="revealAnswerBox" title="Speak your answer" aria-label="Speak your answer">🎙️</button>
+              </div>
+              <div class="art-actions" style="margin-top:.8rem;">
+                <button class="btn btn-outline" id="revealNextBtn" type="button" disabled>Continue</button>
+                <button class="btn btn-ghost" id="revealSkipBtn" type="button" hidden>Teacher skip</button>
+              </div>
             </div>
             <p class="story-kicker veil-1">The Card Drawn</p>
             <h3 class="archetype-title veil-1" id="archetypeTitle">—</h3>
@@ -1087,9 +1105,26 @@
     ],
     poetryTask: "4–8 lines; image over rhyme; body, weather, movement, silence.",
     transitions: ["Begin Lab","Next","Enter Shape Lab","Next","Unlock Anime Bridge","Next","Open Poetry Forge","Forge Final Card","Finish the Story"],
-    revealPrompts: ["What do you notice first?", "What part of the portrait feels most like your answers?"],
-    finalReflection: "What did exaggeration help you express that realism could not?"
+    revealPrompts: ["What do you notice first?", "What part of the portrait feels most connected to your answers?"],
+    finalReflection: "What did exaggeration help you express that realism could not?",
+    /* Synthesis stage (replaces the character-builder feeling): prompts render
+       from this config at init — the config-driven stage pattern for future packs. */
+    synthesis: {
+      title: "Hold the Contradiction",
+      lede: "The figure already exists in everything you've written. Don't build it — interpret it.",
+      prompts: [
+        { id: "synthWant", label: "What should the figure appear to want?" },
+        { id: "synthRefuse", label: "What is the figure unwilling or unable to do?" },
+        { id: "synthUnresolved", label: "What should remain unresolved in the image?" },
+        { id: "synthViewerFeel", label: "What should a viewer feel before they understand why?" }
+      ],
+      namePrompt: "Only now — give the figure a name."
+    }
   };
+  /* Schemas: the documented contract each config must satisfy (checked by validateClassConfig) */
+  var CLASS_PACK_SCHEMA = { required: ["id","title","coreQuestion","stages","teacherPrompts","transitions","revealPrompts","synthesis"], stageSteps: 10 };
+  var LENS_CONFIG_SCHEMA = { required: ["label","signalWeights","followUpTypes","compositionBiases","scoringBiases","readingVocabulary"], followUpKeys: ["vague","descriptive","interpretive","tension"] };
+  var VISUAL_THEME_SCHEMA = { required: ["rendererId","proportion","lighting","frame","texture","motifVocabulary","palette"] };
 
   var DEFAULT_LENS = {
     label: "",
@@ -1104,7 +1139,9 @@
     scoringBiases: {},
     poseBiases: {},
     envBiases: {},
-    readingVocabulary: []
+    readingVocabulary: [],
+    revealQuestion: "What is the image holding back?",
+    progress: {}
   };
   var LENS_CONFIG = {
     animation: {
@@ -1120,7 +1157,9 @@
       poseBiases: { inbetween: 0.3, midReaction: 0.2, poised: 0.15 },
       envBiases: { stage: 0.15, corridor: 0.15 },
       scoringBiases: { visual: 1.15, depth: 1, personal: 1 },
-      readingVocabulary: ["a pose held one beat too long","an in-between frame, caught between key poses","anticipation before the turn","staging that hides half the answer","a silhouette that reads at a glance"]
+      readingVocabulary: ["a pose held one beat too long","an in-between frame, caught between key poses","anticipation before the turn","staging that hides half the answer","a silhouette that reads at a glance"],
+      revealQuestion: "What happened one second before this frame — and what happens next?",
+      progress: { movement: "The staging has gained held movement.", tension: "Two key poses are pulling against each other.", evidence: "The silhouette is starting to read at a glance.", open: "The camera is pulling back to a wider frame.", sealed: "The frame is still dark; the pose hasn't arrived." }
     },
     poetry: {
       label: "Poetry",
@@ -1135,7 +1174,9 @@
       poseBiases: { still: 0.25, withholding: 0.2, observing: 0.15 },
       envBiases: { framedVoid: 0.18, openHorizon: 0.15 },
       scoringBiases: { visual: 1, depth: 1.1, personal: 1.1 },
-      readingVocabulary: ["an image doing the work of a sentence","white space that speaks","a metaphor wearing a body"]
+      readingVocabulary: ["an image doing the work of a sentence","white space that speaks","a metaphor wearing a body"],
+      revealQuestion: "What image feels strongest — and what remains unsaid?",
+      progress: { movement: "An image is starting to move through the lines.", tension: "Two images are refusing to rhyme — good.", evidence: "The metaphor now has a body to wear.", open: "White space is entering the poem.", sealed: "The final line hasn't turned yet." }
     },
     history: {
       label: "History",
@@ -1150,7 +1191,9 @@
       poseBiases: { carryingWeight: 0.25, turningAway: 0.2 },
       envBiases: { memoryField: 0.25 },
       scoringBiases: { visual: 1, depth: 1.15, personal: 1 },
-      readingVocabulary: ["a figure standing in its own aftermath","evidence wearing clothes","the moment before the record was written"]
+      readingVocabulary: ["a figure standing in its own aftermath","evidence wearing clothes","the moment before the record was written"],
+      revealQuestion: "What trace of the past remains — and what appears to be changing?",
+      progress: { movement: "Something in the record is shifting.", tension: "Two accounts of the same moment disagree.", evidence: "The trace is becoming legible.", open: "The context is widening.", sealed: "The archive is still closed." }
     },
     philosophy: {
       label: "Philosophy",
@@ -1165,9 +1208,40 @@
       poseBiases: { observing: 0.25, confrontational: 0.15 },
       envBiases: { splitChamber: 0.2, framedVoid: 0.15 },
       scoringBiases: { visual: 1, depth: 1.2, personal: 1 },
-      readingVocabulary: ["a question standing upright","two premises sharing one body","doubt given posture"]
+      readingVocabulary: ["a question standing upright","two premises sharing one body","doubt given posture"],
+      revealQuestion: "What contradiction do you see — and what question does the image refuse to settle?",
+      progress: { movement: "The argument has started to move.", tension: "A real contradiction is holding its shape.", evidence: "Your claim now has visible premises.", open: "The question is opening rather than closing.", sealed: "The paradox hasn't taken a body yet." }
     }
   };
+  function validateClassConfig(){
+    var issues = [], i, k;
+    var seen = {};
+    for(i = 0; i < FIELD_IDS.length; i++){
+      if(seen[FIELD_IDS[i]]) issues.push("duplicate field id: " + FIELD_IDS[i]);
+      seen[FIELD_IDS[i]] = 1;
+    }
+    for(i = 0; i < CLASS_PACK_SCHEMA.required.length; i++){
+      if(!(CLASS_PACK_SCHEMA.required[i] in CLASS_PACK)) issues.push("CLASS_PACK missing: " + CLASS_PACK_SCHEMA.required[i]);
+    }
+    var stepsSeen = {};
+    (CLASS_PACK.stages || []).forEach(function(st){ stepsSeen[st.step] = 1; });
+    for(i = 0; i < CLASS_PACK_SCHEMA.stageSteps; i++){ if(!stepsSeen[i]) issues.push("missing stage definition for step " + i); }
+    if(!CLASS_PACK.teacherPrompts || !CLASS_PACK.teacherPrompts.length) issues.push("missing teacher prompts");
+    ((CLASS_PACK.synthesis || {}).prompts || []).forEach(function(p){
+      if(!FIELD_META[p.id]) issues.push("synthesis prompt references unknown field: " + p.id);
+    });
+    for(k in LENS_CONFIG){
+      if(!LENS_CONFIG.hasOwnProperty(k)) continue;
+      LENS_CONFIG_SCHEMA.followUpKeys.forEach(function(fk){
+        if(!LENS_CONFIG[k].followUpTypes || !LENS_CONFIG[k].followUpTypes[fk]) issues.push("lens " + k + " missing follow-up: " + fk);
+      });
+    }
+    for(i = 0; i < VISUAL_THEME_SCHEMA.required.length; i++){
+      if(!(VISUAL_THEME_SCHEMA.required[i] in VISUAL_THEME)) issues.push("VISUAL_THEME missing: " + VISUAL_THEME_SCHEMA.required[i]);
+    }
+    for(i = 0; i < FIELD_IDS.length; i++){ if(!FIELD_META[FIELD_IDS[i]]) issues.push("field missing export metadata: " + FIELD_IDS[i]); }
+    return issues;
+  }
   function lensConf(){
     return LENS_CONFIG[appState.chosenLens] || DEFAULT_LENS;
   }
@@ -1193,7 +1267,9 @@
     "realisticLie","smallerThanFeeling","scene3Posture",
     "poemText",
     "characterName","mainEmotion","bodyShape","characterPower","characterWeakness","colorMood","bestPoemLine","characterDescription",
-    "finalReflection"
+    "finalReflection",
+    "synthWant","synthRefuse","synthUnresolved","synthViewerFeel",
+    "revealFirstNotice","revealLensResponse","revealPersonalConnection"
   ];
 
   var LENSES = {
@@ -1535,7 +1611,18 @@
       "Description: " + val("characterDescription"),
       "",
       "Final Reflection:",
-      val("finalReflection")
+      val("finalReflection"),
+      "",
+      "Hold the Contradiction:",
+      "Wants: " + val("synthWant"),
+      "Cannot / will not: " + val("synthRefuse"),
+      "Unresolved: " + val("synthUnresolved"),
+      "A viewer should feel: " + val("synthViewerFeel"),
+      "",
+      "Reveal Responses:",
+      "Noticed first: " + val("revealFirstNotice"),
+      "Lens response: " + val("revealLensResponse"),
+      "Most connected: " + val("revealPersonalConnection")
     ].join("\n");
   }
 
@@ -1596,7 +1683,14 @@
       ["Character — Color / Mood", val("colorMood")],
       ["Character — Best Line", val("bestPoemLine")],
       ["Character — Description", val("characterDescription")],
-      ["Final Reflection", val("finalReflection")]
+      ["Final Reflection", val("finalReflection")],
+      ["Synthesis — Wants", val("synthWant")],
+      ["Synthesis — Cannot / Will Not", val("synthRefuse")],
+      ["Synthesis — Unresolved", val("synthUnresolved")],
+      ["Synthesis — Viewer Should Feel", val("synthViewerFeel")],
+      ["Reveal — Noticed First", val("revealFirstNotice")],
+      ["Reveal — Lens Response", val("revealLensResponse")],
+      ["Reveal — Most Connected", val("revealPersonalConnection")]
     ];
 
     blocks.forEach(function(pair){
@@ -1852,8 +1946,8 @@
       shape: appState.chosenShape || "",
       bodyShape: t("bodyShape"),
       mainEmotion: t("mainEmotion"),
-      power: t("characterPower"),
-      weakness: t("characterWeakness"),
+      power: t("characterPower") || t("synthWant"),
+      weakness: t("characterWeakness") || t("synthRefuse"),
       colorMood: t("colorMood"),
       sceneEmotion: t("scene1Emotion"),
       animatorFocus: t("scene1Camera"),
@@ -2085,7 +2179,7 @@
       handsFist: /clench|fist/,
       planted: /planted|grounded|firm/,
       hunched: /hunch|slump|curl|fold/,
-      advancing: /\b(moves? forward|moving forward|steps? forward|leans? forward|advanc\w*)/,
+      advancing: /\b(moves? forward|moving forward|steps? forward|steps? toward|points? through|leans? forward|advanc\w*)/,
       retreating: /\b(pull(s|ed|ing)? back(ward|wards)?|retreat\w*|steps? back|backs? away|withdraw\w*|shrinks? back)/,
       hesitating: /\b(hesitat\w*|falter\w*|freez\w*|stopping mid|stops? mid|pauses?|paused)\b/,
       shyAnxious: /\b(shy|anxious|nervous|timid|bashful)\b/,
@@ -2096,8 +2190,10 @@
       sunnyWx: /\b(sunny|sunshine|sunlight|clear)\b/,
       cloudWx: /\b(cloudy|clouds?|overcast)\b/,
       mouthFull: /mouth is full|mouth full|words? (stay |remain |are )?(stuck|held|unspoken)|cannot speak|can't speak|swallows? (the )?words?/,
-      surfaceDepth: /only the surface|on the surface|beneath the surface|under the surface|meets the eye|hidden (self|thoughts?|depths?)|inner (self|world|life)/,
+      surfaceDepth: /only the surface|on the surface|beneath the surface|under the surface|meets the eye|hidden (self|thoughts?|depths?)|inner (self|world|life)|room inside|inside (me|her|him|them)\b/,
       seaVast: /\b(sea|ocean|oceans|vast|vastness|horizon|waves?|tides?)\b/,
+      doorway: /\b(door|doorway|doors|threshold|gate|gateway|entrance)\b/,
+      threadLine: /\b(thread|threads|string|cord|rope|yarn)\b/,
       fearAnswer: /fears? (the )?answers?|afraid of (the )?answers?|scared of (the )?answers?|dreads? (the )?answers?/,
       welcomeAnswer: /welcomes? (the )?answers?|embraces? (the )?answers?|ready for (the )?answers?|wants? (the )?answers?/
     };
@@ -2202,7 +2298,7 @@
       var A = motifs.index[tp.a], B = motifs.index[tp.b];
       if(A && B) pushT(tp.name, tp.text, A.fields.concat(B.fields), 0.35 + Math.min(A.hits, B.hits) * 0.18);
     });
-    var ps = contentStems(allAnswers.characterPower || ""), ws = contentStems(allAnswers.characterWeakness || "");
+    var ps = contentStems(allAnswers.characterPower || allAnswers.synthWant || ""), ws = contentStems(allAnswers.characterWeakness || allAnswers.synthRefuse || "");
     var mirrorWord = null;
     for(var mi = 0; mi < ps.length && !mirrorWord; mi++){ if(ws.indexOf(ps[mi]) !== -1) mirrorWord = ps[mi]; }
     if(mirrorWord) pushT("gift-vs-wound", "what it gives the world — " + mirrorWord + " — is exactly what it cannot keep for itself", ["characterPower","characterWeakness"], 0.9);
@@ -2450,8 +2546,8 @@
       plan.innerLayer = 1;
       M("A second, lighter figure kept inside the first", "realism shows only the surface — the figure is more than what meets the eye", F.flagFields.surfaceDepth);
     }
-    var powerQ = /\b(question|questions|ask|asks|wonder|why|curious)\b/.test(" " + (F.norm.characterPower || "") + " ");
-    var weakQ = /\b(answer|answers|question|questions)\b/.test(" " + (F.norm.characterWeakness || "") + " ");
+    var powerQ = /\b(question|questions|ask|asks|wonder|why|curious)\b/.test(" " + (F.norm.characterPower || F.norm.synthWant || "") + " ");
+    var weakQ = /\b(answer|answers|question|questions)\b/.test(" " + (F.norm.characterWeakness || F.norm.synthRefuse || "") + " ");
     if(powerQ){
       plan.qOut = 1;
       M("Questions stream outward from the hand toward others", "the power generates questions for other people", ["characterPower"]);
@@ -2553,25 +2649,37 @@
       midReaction: dv("contradiction") * 0.6 + dv("movement") * 0.4 + dv("vulnerability") * 0.3,
       still: dv("stillness") * 0.8 - dv("movement") * 0.5 + 0.08
     };
+    if(F.flags.conflictedMotion) poseScores.inbetween += 0.55;   /* explicit sentence weighs heavily */
     var pb = lensProfile.cfg.poseBiases || {};
-    var poseId = "still", best = -99, pk;
+    var poseId = "still", best = -99, secondPose = null, secondBest = -99, pk;
     var POSE_ORDER = ["inbetween","protective","confrontational","observing","carryingWeight","reaching","withholding","turningAway","poised","midReaction","still"];
     for(var pi = 0; pi < POSE_ORDER.length; pi++){
       pk = POSE_ORDER[pi];
       var sc = poseScores[pk] + (pb[pk] || 0);
-      if(sc > best){ best = sc; poseId = pk; }
+      if(sc > best){ secondBest = best; secondPose = poseId; best = sc; poseId = pk; }
+      else if(sc > secondBest){ secondBest = sc; secondPose = pk; }
     }
     if(best < 0.25) poseId = "still";
-    if(F.flags.conflictedMotion) poseId = "inbetween";   /* explicit sentence keeps priority */
+    if(F.flags.conflictedMotion && cb.inBetween) poseId = "inbetween";  /* the animation lens holds the in-between */
     plan.pose = poseId;
     var PPO = POSE_PARAMS[poseId];
-    plan.poseLean = PPO.lean; plan.poseHip = PPO.hip;
+    var pLean = PPO.lean, pHip = PPO.hip, pTurn = PPO.turn, pTilt = PPO.tilt;
+    /* threshold smoothing: near-tie poses blend parameters instead of flipping */
+    if(secondPose && secondPose !== poseId && (best - secondBest) < 0.15 && POSE_PARAMS[secondPose]){
+      var P2 = POSE_PARAMS[secondPose];
+      pLean = Math.round(pLean * 0.65 + P2.lean * 0.35);
+      pHip = Math.round(pHip * 0.65 + P2.hip * 0.35);
+      pTurn = Math.round(pTurn * 0.65 + P2.turn * 0.35);
+      pTilt = Math.round(pTilt * 0.65 + P2.tilt * 0.35);
+      plan.poseBlend = secondPose;
+    }
+    plan.poseLean = pLean; plan.poseHip = pHip;
     plan.armL = PPO.armL; plan.armR = PPO.armR;
-    plan.footMode = PPO.foot; plan.headTurn = PPO.turn; plan.headTiltAdj = PPO.tilt;
+    plan.footMode = PPO.foot; plan.headTurn = pTurn; plan.headTiltAdj = pTilt;
     if(PPO.hunch) plan.hunch = 1;
     if(PPO.upright && !F.flags.hunched) plan.upright = 1;
     if(poseId === "inbetween"){ plan.contrapposto = 1; if(cb.inBetween) plan.inBetween = 1; }
-    if(F.flags.planted) plan.footMode = "wide";
+    if(F.flags.planted && plan.pose !== "inbetween") plan.footMode = "wide";
     if(plan.handLift && plan.armR === "down") plan.armR = "lift";
     if(plan.handCaught) plan.armR = "caught";
     if(poseId !== "still" && poseId !== "confrontational"){
@@ -2591,24 +2699,46 @@
       stage: dv("outwardAttention") * 0.5 + dv("socialOrientation") * 0.5,
       framedVoid: dv("emotionalDistance") * 0.7 + dv("inwardAttention") * 0.3,
       memoryField: dv("pastOrientation") * 0.8,
-      threshold: dv("transformation") * 0.6 + dv("openness") * 0.3,
+      threshold: dv("transformation") * 0.6 + dv("openness") * 0.3 + (F.flags.doorway ? 0.45 : 0),
+      witnessChamber: dv("outwardAttention") * 0.4 + dv("socialOrientation") * 0.35 + (F.motifs.index.judgment ? 0.35 : 0),
       museumChamber: 0.2
     };
     var eb = lensProfile.cfg.envBiases || {};
-    var envId = "museumChamber", ebest = -99;
-    var ENV_ORDER = ["compressedRoom","openHorizon","corridor","splitChamber","stage","framedVoid","memoryField","threshold","museumChamber"];
+    var envId = "museumChamber", ebest = -99, secondEnv = null, secondEbest = -99;
+    var ENV_ORDER = ["compressedRoom","openHorizon","corridor","splitChamber","stage","framedVoid","memoryField","threshold","witnessChamber","museumChamber"];
     for(var ei = 0; ei < ENV_ORDER.length; ei++){
       var ek = ENV_ORDER[ei];
       var esc = envScores[ek] + (eb[ek] || 0);
-      if(esc > ebest){ ebest = esc; envId = ek; }
+      if(esc > ebest){ secondEbest = ebest; secondEnv = envId; ebest = esc; envId = ek; }
+      else if(esc > secondEbest){ secondEbest = esc; secondEnv = ek; }
     }
     plan.env = envId;
+    /* near-tie environments blend: the runner-up appears at reduced presence */
+    if(secondEnv && secondEnv !== envId && secondEnv !== "museumChamber" && (ebest - secondEbest) < 0.12){
+      plan.envBlend = secondEnv;
+    }
     var ENV_NAMES = { compressedRoom: "a compressed room pressing inward", openHorizon: "an open horizon behind the figure",
       corridor: "a corridor pulling toward what comes next", splitChamber: "a chamber lit from two disagreeing directions",
       stage: "a stage with the audience implied", framedVoid: "a void holding a single inner frame",
       memoryField: "a field of receding earlier frames", threshold: "a lit threshold waiting behind the figure",
-      museumChamber: "a quiet museum chamber" };
+      witnessChamber: "a chamber where watching goes both ways", museumChamber: "a quiet museum chamber" };
     if(envId !== "museumChamber") M2(pp, "The setting: " + ENV_NAMES[envId], "the environment answers the balance of your answers, not any single one", []);
+
+    /* poetry lens grammar: compression, rhythm, one visual turn */
+    if(cb.negativeSpace){
+      plan.figureScale *= 0.95;
+      plan.motifColumn = 1;
+      if(d.quote) plan.poeticTurn = 1;
+    }
+    /* structural motif translation: a held thread becomes a route, not an icon */
+    if(F.flags.threadLine){
+      plan.thread = 1;
+      plan.threadRed = /red (thread|string|cord)/.test(" " + F.combined + " ") ? 1 : 0;
+      M2(pp, "A thin thread-path from the hand toward the interior", "a held thread recurs in the wording — a route the hands cannot put down", F.flagFields.threadLine);
+    }
+    /* literal-symbol restraint: stencils need broad support; deep tension quiets emanation */
+    plan.wallStencil = (F.motifs.list.length && F.motifs.list[0].spread >= 3) ? 1 : 0;
+    plan.emanationCap = plan.tensionDepth === 2 ? 2 : 3;
 
     /* controlled complexity by answer depth: layers, not clutter */
     plan.depthLevel = F.depth.score + (F.sensoryTotal >= 8 ? 1 : 0);
@@ -2747,10 +2877,17 @@
     colorMood: { label:"Color / mood", step:8, kind:"visual" },
     bestPoemLine: { label:"Best poem line", step:8, kind:"line" },
     characterDescription: { label:"Description", step:8, kind:"abstract" },
-    finalReflection: { label:"Final reflection", step:8, kind:"abstract" }
+    finalReflection: { label:"Final reflection", step:8, kind:"abstract" },
+    synthWant: { label:"What the figure wants", step:8, kind:"abstract" },
+    synthRefuse: { label:"What it cannot or will not do", step:8, kind:"abstract" },
+    synthUnresolved: { label:"What stays unresolved", step:8, kind:"abstract" },
+    synthViewerFeel: { label:"What a viewer should feel first", step:8, kind:"abstract" },
+    revealFirstNotice: { label:"Reveal — noticed first", step:9, kind:"abstract" },
+    revealLensResponse: { label:"Reveal — lens response", step:9, kind:"abstract" },
+    revealPersonalConnection: { label:"Reveal — personal connection", step:9, kind:"abstract" }
   };
   var VISUAL_FIELDS = ["bodyShape","scene1Camera","scene2ColorLight","scene3Posture","colorMood","characterDescription","bestPoemLine","shapeCharacter","animeEmotionDesign"];
-  var WEAK_CANDIDATES = ["bodyShape","characterPower","characterWeakness","colorMood","mainEmotion","scene1Camera","scene2ColorLight","scene3Posture","characterDescription","bestPoemLine"];
+  var WEAK_CANDIDATES = ["bodyShape","characterPower","characterWeakness","colorMood","mainEmotion","scene1Camera","scene2ColorLight","scene3Posture","characterDescription","bestPoemLine","synthWant","synthRefuse","synthUnresolved"];
 
   function analyzeAnswers(F){
     var stats = {};
@@ -2860,10 +2997,12 @@
     if(!el) return;
     if(currentStep === 0 || currentStep === 9){ el.textContent = ""; lastWhisper = ""; return; }
     var F = analyzeResponseContent(collectAnswers());
-    var msg = "The final figure remains sealed.";
-    if(F.tensions.length && F.tensions[0].confidence >= 0.5) msg = "A contradiction is beginning to form.";
-    else if(F.flags.conflictedMotion || F.sensory.movement >= 2) msg = "The portrait has gained movement.";
-    else if(F.specificity.concrete + F.sensoryTotal >= 8) msg = "Your interpretation now has visual evidence.";
+    var PV = lensConf().progress || {};
+    var msg = PV.sealed || "The final figure remains sealed.";
+    if(F.tensions.length && F.tensions[0].confidence >= 0.5) msg = PV.tension || "A contradiction is beginning to form.";
+    else if(F.flags.conflictedMotion || F.sensory.movement >= 2) msg = PV.movement || "The portrait has gained movement.";
+    else if(F.specificity.concrete + F.sensoryTotal >= 8) msg = PV.evidence || "Your interpretation now has visual evidence.";
+    else if(F.motifs.index.freedom || F.flags.seaVast) msg = PV.open || "The frame is becoming more open.";
     if(msg !== lastWhisper){ lastWhisper = msg; el.textContent = msg; }
   }
 
@@ -3081,7 +3220,8 @@
     var dim = /\b(dim|dark|darker|shadow|night|dusk|low)\b/.test(lightT);
     var TL = VISUAL_THEME.lighting;
     var wall = cold ? TL.coldWall : warm ? TL.warmWall : dim ? TL.dimWall : TL.neutralWall;
-    var spot = cold ? TL.coldSpot : warm ? TL.warmSpot : TL.neutralSpot;
+    /* warm + cool language together = warm light against a cool room */
+    var spot = (cold && warm) ? TL.warmSpot : cold ? TL.coldSpot : warm ? TL.warmSpot : TL.neutralSpot;
     var skin = mixHex(base, "#d9b08c", 0.55);
     var accent = mixHex(base, "#ffffff", 0.4);
     var isAnim = d.lens === "animation";
@@ -3178,66 +3318,94 @@
       s.push('<rect x="500" y="470" width="52" height="180" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>');
     }
     var bm, bc;
-    for(bm = 0; bm < plan.borderMotifs.length && bm < 2; bm++){
-      var sx0 = bm === 0 ? 128 : 474;
-      var sy0 = bm === 0 ? 252 : 306;
-      s.push('<g transform="translate(' + sx0 + ' ' + sy0 + ') scale(3.4)" opacity="0.07">' + motifGlyph(plan.borderMotifs[bm].glyph, 0, 0, "#ffffff") + '</g>');
+    if(plan.wallStencil){
+      for(bm = 0; bm < plan.borderMotifs.length && bm < 2; bm++){
+        var sx0 = bm === 0 ? 128 : 474;
+        var sy0 = bm === 0 ? 252 : 306;
+        s.push('<g transform="translate(' + sx0 + ' ' + sy0 + ') scale(3.4)" opacity="0.07">' + motifGlyph(plan.borderMotifs[bm].glyph, 0, 0, "#ffffff") + '</g>');
+      }
     }
     var totalMarks = 0;
     for(bm = 0; bm < plan.borderMotifs.length; bm++){ totalMarks += plan.borderMotifs[bm].count; }
     if(totalMarks){
-      var matY = 800 - plan.frameInset - 22;
-      var bmx = 300 - Math.round((totalMarks * 30 - 16) / 2);
-      for(bm = 0; bm < plan.borderMotifs.length; bm++){
-        for(bc = 0; bc < plan.borderMotifs[bm].count; bc++){
-          s.push('<g opacity="0.45">' + motifGlyph(plan.borderMotifs[bm].glyph, bmx, matY, mixHex(accent, wall, 0.3)) + '</g>');
-          bmx += 30;
+      if(plan.motifColumn){
+        /* poetry: motif rhyme — a vertical column, like a refrain down the margin */
+        var bmy = 214;
+        for(bm = 0; bm < plan.borderMotifs.length; bm++){
+          for(bc = 0; bc < plan.borderMotifs[bm].count && bmy < 560; bc++){
+            s.push('<g opacity="0.4">' + motifGlyph(plan.borderMotifs[bm].glyph, plan.frameInset + 30, bmy, mixHex(accent, wall, 0.3)) + '</g>');
+            bmy += 48;
+          }
+        }
+      } else {
+        var matY = 800 - plan.frameInset - 22;
+        var bmx = 300 - Math.round((totalMarks * 30 - 16) / 2);
+        for(bm = 0; bm < plan.borderMotifs.length; bm++){
+          for(bc = 0; bc < plan.borderMotifs[bm].count; bc++){
+            s.push('<g opacity="0.45">' + motifGlyph(plan.borderMotifs[bm].glyph, bmx, matY, mixHex(accent, wall, 0.3)) + '</g>');
+            bmx += 30;
+          }
         }
       }
     }
     /* environmental grammar: background stage chosen by the interpretive profile */
     var envCol = mixHex(accent, wall, 0.4);
-    switch(plan.env){
+    function envDraw(envKind){
+      var e = [];
+      var sPush = function(x){ e.push(x); };
+      envSwitch(envKind, sPush);
+      return e.join("");
+    }
+    function envSwitch(envKind, push){ switch(envKind){
       case "compressedRoom":
-        s.push('<rect x="0" y="0" width="86" height="800" fill="#000" opacity="0.32"/>');
-        s.push('<rect x="514" y="0" width="86" height="800" fill="#000" opacity="0.32"/>');
-        s.push('<path d="M 0 132 H 600" stroke="#000" stroke-width="26" opacity="0.25"/>');
+        push('<rect x="0" y="0" width="86" height="800" fill="#000" opacity="0.32"/>');
+        push('<rect x="514" y="0" width="86" height="800" fill="#000" opacity="0.32"/>');
+        push('<path d="M 0 132 H 600" stroke="#000" stroke-width="26" opacity="0.25"/>');
         break;
       case "openHorizon":
-        s.push('<rect y="0" width="600" height="240" fill="' + spot + '" opacity="0.05"/>');
-        s.push('<path d="M 0 452 H 600" stroke="rgba(255,255,255,0.09)" stroke-width="2"/>');
+        push('<rect y="0" width="600" height="240" fill="' + spot + '" opacity="0.05"/>');
+        push('<path d="M 0 452 H 600" stroke="rgba(255,255,255,0.09)" stroke-width="2"/>');
         break;
       case "corridor":
-        s.push('<path d="M 40 60 L 236 400 M 560 60 L 364 400 M 20 760 L 226 470 M 580 760 L 374 470" stroke="' + envCol + '" stroke-width="2" opacity="0.18"/>');
-        s.push('<rect x="262" y="330" width="76" height="130" fill="' + spot + '" opacity="0.07"/>');
+        push('<path d="M 40 60 L 236 400 M 560 60 L 364 400 M 20 760 L 226 470 M 580 760 L 374 470" stroke="' + envCol + '" stroke-width="2" opacity="0.18"/>');
+        push('<rect x="262" y="330" width="76" height="130" fill="' + spot + '" opacity="0.07"/>');
         break;
       case "splitChamber":
-        s.push('<rect x="300" y="0" width="300" height="650" fill="#000" opacity="0.16"/>');
-        s.push('<path d="M 300 40 V 650" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>');
+        push('<rect x="300" y="0" width="300" height="650" fill="#000" opacity="0.16"/>');
+        push('<path d="M 300 40 V 650" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>');
         break;
       case "stage":
-        s.push('<path d="M 60 650 L 20 800 M 180 650 L 160 800 M 300 650 V 800 M 420 650 L 440 800 M 540 650 L 580 800" stroke="rgba(0,0,0,0.28)" stroke-width="3"/>');
-        s.push('<path d="M 0 0 Q 90 90 40 190 L 0 190 Z" fill="#000" opacity="0.4"/>');
-        s.push('<path d="M 600 0 Q 510 90 560 190 L 600 190 Z" fill="#000" opacity="0.4"/>');
-        s.push('<ellipse cx="300" cy="760" rx="260" ry="26" fill="' + spot + '" opacity="0.08"/>');
+        push('<path d="M 60 650 L 20 800 M 180 650 L 160 800 M 300 650 V 800 M 420 650 L 440 800 M 540 650 L 580 800" stroke="rgba(0,0,0,0.28)" stroke-width="3"/>');
+        push('<path d="M 0 0 Q 90 90 40 190 L 0 190 Z" fill="#000" opacity="0.4"/>');
+        push('<path d="M 600 0 Q 510 90 560 190 L 600 190 Z" fill="#000" opacity="0.4"/>');
+        push('<ellipse cx="300" cy="760" rx="260" ry="26" fill="' + spot + '" opacity="0.08"/>');
         break;
       case "framedVoid":
-        s.push('<rect width="600" height="800" fill="#000" opacity="0.34"/>');
-        s.push('<rect x="120" y="120" width="360" height="520" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.3"/>');
+        push('<rect width="600" height="800" fill="#000" opacity="0.34"/>');
+        push('<rect x="120" y="120" width="360" height="520" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.3"/>');
         break;
       case "memoryField":
-        s.push('<rect x="90" y="150" width="420" height="470" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.22"/>');
-        s.push('<rect x="130" y="185" width="340" height="410" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.14"/>');
-        s.push('<rect x="166" y="216" width="268" height="356" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.08"/>');
+        push('<rect x="90" y="150" width="420" height="470" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.22"/>');
+        push('<rect x="130" y="185" width="340" height="410" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.14"/>');
+        push('<rect x="166" y="216" width="268" height="356" fill="none" stroke="' + envCol + '" stroke-width="2" opacity="0.08"/>');
         break;
       case "threshold":
-        s.push('<rect x="356" y="240" width="120" height="410" fill="' + spot + '" opacity="0.10"/>');
-        s.push('<rect x="356" y="240" width="120" height="410" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>');
-        s.push('<path d="M 416 240 V 650" stroke="rgba(255,255,255,0.05)" stroke-width="1.5"/>');
+        push('<rect x="356" y="240" width="120" height="410" fill="' + spot + '" opacity="0.10"/>');
+        push('<rect x="356" y="240" width="120" height="410" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>');
+        push('<path d="M 416 240 V 650" stroke="rgba(255,255,255,0.05)" stroke-width="1.5"/>');
+        break;
+      case "witnessChamber":
+        push('<ellipse cx="70" cy="330" rx="34" ry="46" fill="#000" opacity="0.35"/>');
+        push('<ellipse cx="70" cy="290" rx="20" ry="24" fill="#000" opacity="0.35"/>');
+        push('<ellipse cx="540" cy="360" rx="30" ry="42" fill="#000" opacity="0.3"/>');
+        push('<ellipse cx="540" cy="322" rx="18" ry="22" fill="#000" opacity="0.3"/>');
+        push('<path d="M 96 310 L 240 380 M 516 340 L 380 390" stroke="' + envCol + '" stroke-width="1.5" opacity="0.2"/>');
         break;
       default:
-        s.push('<path d="M 150 640 H 450" stroke="rgba(255,255,255,0.06)" stroke-width="3"/>');
-    }
+        push('<path d="M 150 640 H 450" stroke="rgba(255,255,255,0.06)" stroke-width="3"/>');
+    } }
+    s.push(envDraw(plan.env));
+    if(plan.envBlend) s.push('<g opacity="0.35">' + envDraw(plan.envBlend) + '</g>');
     if(plan.lightShaft){
       var shaftFromLeft = spotCx <= 300;
       var sx1 = shaftFromLeft ? -20 : 620, sx2 = shaftFromLeft ? 170 : 430;
@@ -3287,8 +3455,14 @@
     else if(plan.footMode === "wide"){ lFx = cx - footDx - 14; rFx = cx + footDx + 14; }
     else if(plan.footMode === "away"){ lFx += 16; rFx += 16; }
     else if(plan.footMode === "poised"){ footRy = 10; lFy = 692; rFy = 692; lLen = footLen - 6; rLen = footLen - 6; }
-    s.push('<path d="M ' + (cx - 54 + hipBk) + ' ' + (hipY - 20) + ' L ' + lFx + ' ' + lFy + '" stroke="' + shadeHex(base, -0.3) + '" stroke-width="' + legW + '" stroke-linecap="round"/>');
-    s.push('<path d="M ' + (cx + 54 + hipBk) + ' ' + (hipY - 20) + ' L ' + rFx + ' ' + rFy + '" stroke="' + shadeHex(base, -0.3) + '" stroke-width="' + legW + '" stroke-linecap="round"/>');
+    var kneeBend = (plan.pose === "carryingWeight" || hunched) ? 12 : (plan.footMode === "poised" ? 2 : 6);
+    function legPath(hx0, fx, fy){
+      var kx = Math.round((hx0 + fx) / 2) + kneeBend;
+      var ky = Math.round(((hipY - 20) + fy) / 2);
+      return 'M ' + hx0 + ' ' + (hipY - 20) + ' L ' + kx + ' ' + ky + ' L ' + fx + ' ' + fy;
+    }
+    s.push('<path d="' + legPath(cx - 54 + hipBk, lFx, lFy) + '" stroke="' + shadeHex(base, -0.3) + '" stroke-width="' + legW + '" stroke-linecap="round" stroke-linejoin="round" fill="none"/>');
+    s.push('<path d="' + legPath(cx + 54 + hipBk, rFx, rFy) + '" stroke="' + shadeHex(base, -0.3) + '" stroke-width="' + legW + '" stroke-linecap="round" stroke-linejoin="round" fill="none"/>');
     s.push('<ellipse cx="' + (lFx - Math.round(lLen * 0.3)) + '" cy="' + (lFy + 12) + '" rx="' + lLen + '" ry="' + footRy + '" fill="#17141d" stroke="rgba(0,0,0,0.5)" stroke-width="2"/>');
     s.push('<ellipse cx="' + (rFx + Math.round(rLen * 0.3)) + '" cy="' + (rFy + 12) + '" rx="' + rLen + '" ry="' + footRy + '" fill="#17141d" stroke="rgba(0,0,0,0.5)" stroke-width="2"/>');
     if(plan.feetPlanted) s.push('<path d="M ' + (cx - footDx - footLen - 26) + ' 726 H ' + (cx + footDx + footLen + 26) + '" stroke="rgba(255,255,255,0.10)" stroke-width="3" stroke-linecap="round"/>');
@@ -3368,6 +3542,11 @@
     }
     drawHand(lWx, lWy, -1);
     drawHand(rWx, rWy, 1);
+    if(plan.thread){
+      var thCol = plan.threadRed ? "#c94f4f" : accent;
+      s.push('<path d="M ' + lWx + ' ' + (lWy - 6) + ' C ' + (lWx + 44) + ' ' + (lWy - 64) + ' ' + (cx - 62) + ' 472 ' + cx + ' 432" stroke="' + thCol + '" stroke-width="2" fill="none" opacity="0.5"/>');
+      s.push('<circle cx="' + lWx + '" cy="' + (lWy - 6) + '" r="2.5" fill="' + thCol + '" opacity="0.65"/>');
+    }
 
     /* neck, halo, head */
     s.push('<rect x="' + (headCx - 19) + '" y="' + (headCy + headR - 14) + '" width="38" height="' + (plan.headFwd ? 28 : 36) + '" rx="9" fill="url(#rvlHead)" stroke="' + skinLine + '" stroke-width="2"/>');
@@ -3467,7 +3646,7 @@
     /* quiet emanation from the acting hand */
     var m, px = plan.handLift ? rWx : rWx + 14, py = (plan.handLift ? rWy : rWy) - Math.round(24 * hs);
     if(lightTheme) s.push('<circle cx="' + px + '" cy="' + (py + 14) + '" r="' + Math.round(30 * hs) + '" fill="' + spot + '" opacity="0.16"/>');
-    var emCount = 3 + (isAnim ? 1 : 0);
+    var emCount = Math.min(3, plan.emanationCap || 3) + (isAnim ? 1 : 0);
     for(m = 0; m < emCount; m++){
       var ex2, ey2;
       if(plan.qOut){
@@ -3497,6 +3676,11 @@
     if(plan.foreground){
       if(spotCx <= 300) s.push('<path d="M 620 800 L 620 630 Q 470 668 360 800 Z" fill="#000" opacity="0.30" filter="url(#rvlBlur)"/>');
       else s.push('<path d="M -20 800 L -20 630 Q 130 668 240 800 Z" fill="#000" opacity="0.30" filter="url(#rvlBlur)"/>');
+    }
+    if(plan.poeticTurn){
+      /* the final-line turn: one horizontal break of light, one inverted echo */
+      s.push('<path d="M 90 600 H 510" stroke="' + spot + '" stroke-opacity="0.18" stroke-width="2"/>');
+      if(plan.borderMotifs.length) s.push('<g transform="translate(468 636) rotate(180)" opacity="0.3">' + motifGlyph(plan.borderMotifs[0].glyph, 0, 0, accent) + '</g>');
     }
     if(plan.signature){
       s.push('<circle cx="52" cy="754" r="11" fill="#0d0d15" opacity="0.7"/>');
@@ -3609,28 +3793,80 @@
     }).catch(function(){ showFallback(true); });
   }
   var revealStage = -1, revealPromptIndex = 0, prevTraitList = null;
+  function revealStageConfig(){
+    return [
+      { q: CLASS_PACK.revealPrompts[0], field: "revealFirstNotice" },
+      { q: lensConf().revealQuestion || DEFAULT_LENS.revealQuestion, field: "revealLensResponse" },
+      { q: CLASS_PACK.revealPrompts[1], field: "revealPersonalConnection" }
+    ];
+  }
   function applyRevealStage(){
     var g1 = document.querySelectorAll(".veil-1"), g2 = document.querySelectorAll(".veil-2"), i;
-    for(i = 0; i < g1.length; i++){ g1[i].classList.toggle("veiled", revealStage < 1); }
-    for(i = 0; i < g2.length; i++){ g2[i].classList.toggle("veiled", revealStage < 2); }
+    for(i = 0; i < g1.length; i++){ g1[i].classList.toggle("veiled", revealStage < 3); }
+    for(i = 0; i < g2.length; i++){ g2[i].classList.toggle("veiled", revealStage < 4); }
     var pr = document.getElementById("revealPrompts");
     if(!pr) return;
-    if(revealStage === 0){
+    var box = document.getElementById("revealAnswerBox");
+    var nextBtn = document.getElementById("revealNextBtn");
+    if(revealStage >= 0 && revealStage <= 2){
+      var cfg = revealStageConfig()[revealStage];
       pr.hidden = false;
-      document.getElementById("revealPromptText").textContent = CLASS_PACK.revealPrompts[revealPromptIndex] || "";
-      document.getElementById("revealNextBtn").textContent = revealPromptIndex < CLASS_PACK.revealPrompts.length - 1 ? "Continue" : "Hear the curator";
-    } else if(revealStage === 1){
+      pr.setAttribute("data-field", cfg.field);
+      document.getElementById("revealPromptText").textContent = cfg.q;
+      document.getElementById("revealInputRow").hidden = false;
+      box.value = appState[cfg.field] || "";
+      nextBtn.textContent = revealStage < 2 ? "Continue" : "Hear the curator";
+      nextBtn.disabled = !box.value.trim();
+      document.getElementById("revealSkipBtn").hidden = !teacherUnlocked;
+    } else if(revealStage === 3){
       pr.hidden = false;
+      pr.removeAttribute("data-field");
       document.getElementById("revealPromptText").textContent = "Sit with the curator's interpretation, then —";
-      document.getElementById("revealNextBtn").textContent = "See the evidence";
+      document.getElementById("revealInputRow").hidden = true;
+      nextBtn.textContent = "See the evidence";
+      nextBtn.disabled = false;
+      document.getElementById("revealSkipBtn").hidden = true;
     } else {
       pr.hidden = true;
     }
+    if(revealStage >= 3) renderCuratorComparison();
   }
-  function advanceReveal(){
-    if(revealStage === 0 && revealPromptIndex < CLASS_PACK.revealPrompts.length - 1){ revealPromptIndex++; }
-    else { revealStage++; }
+  function advanceReveal(skip){
+    if(revealStage >= 0 && revealStage <= 2){
+      var field = document.getElementById("revealPrompts").getAttribute("data-field");
+      var box = document.getElementById("revealAnswerBox");
+      if(field && !skip){
+        if(!box.value.trim()) return;
+        appState[field] = box.value;
+        persist();
+      }
+    }
+    revealStage++;
     applyRevealStage();
+  }
+  function renderCuratorComparison(){
+    /* neutral comparison — never "the app is right, you are wrong" */
+    var readingEl = document.getElementById("tarotReading");
+    if(!readingEl) return;
+    var old = document.getElementById("curatorCompare");
+    if(old) old.parentNode.removeChild(old);
+    var notice = (appState.revealFirstNotice || "").trim();
+    if(!notice) return;
+    var readTxt = normalizeTextForAnalysis(readingEl.textContent);
+    var toks = normalizeTextForAnalysis(notice).split(" ");
+    var meet = "";
+    for(var i = 0; i < toks.length; i++){
+      if(toks[i].length >= 5 && STOP_WORDS.indexOf(toks[i]) === -1 && readTxt.indexOf(toks[i]) !== -1){ meet = toks[i]; break; }
+    }
+    var p = document.createElement("p");
+    p.id = "curatorCompare";
+    p.className = "curator-compare";
+    var txt = "You noticed: “" + shortQuote(notice, 10) + ".” ";
+    txt += meet
+      ? "The curator's reading meets you around “" + meet + "” — two viewers finding the same pressure point."
+      : "The curator held a different corner of the image first. Neither reading is the correct one; together they cover more of it.";
+    p.textContent = txt;
+    readingEl.insertBefore(p, readingEl.firstChild);
   }
 
   function renderFinalReveal(){
@@ -3859,6 +4095,8 @@
     profile: function(){ return buildInterpretiveProfile(collectAnswers()); },
     lensProfile: function(){ return deriveLensProfile(buildInterpretiveProfile(collectAnswers()), appState.chosenLens); },
     followUp: evaluateFollowUp,
+    validate: validateClassConfig,
+    schemas: { classPack: CLASS_PACK_SCHEMA, lens: LENS_CONFIG_SCHEMA, theme: VISUAL_THEME_SCHEMA },
     plan: function(){ return lastPlan; },
     exportState: currentStateData,
     revisedFields: sessionRevisedFields,
@@ -3870,8 +4108,51 @@
   };
   window.BRYAN_LEARNING_ENGINE = BRYAN_LEARNING_ENGINE;
 
+  /* ---------------- Config-driven stage rendering ---------------- */
+  function renderSynthesisStage(){
+    var host = document.getElementById("synthesisPrompts");
+    if(!host || !CLASS_PACK.synthesis) return;
+    document.getElementById("synthTitle").textContent = CLASS_PACK.synthesis.title;
+    document.getElementById("synthLede").textContent = CLASS_PACK.synthesis.lede;
+    document.getElementById("synthNameLabel").textContent = CLASS_PACK.synthesis.namePrompt;
+    CLASS_PACK.synthesis.prompts.forEach(function(pr){
+      var block = document.createElement("div");
+      block.className = "prompt-block";
+      var lab = document.createElement("label");
+      lab.setAttribute("for", pr.id);
+      lab.textContent = pr.label;
+      var row = document.createElement("div");
+      row.className = "input-row";
+      var ta = document.createElement("textarea");
+      ta.id = pr.id; ta.rows = 3; ta.placeholder = "Interpret, don't configure…";
+      var mic = document.createElement("button");
+      mic.type = "button"; mic.className = "mic-btn";
+      mic.setAttribute("data-target", pr.id);
+      mic.title = "Speak your answer"; mic.setAttribute("aria-label", "Speak your answer");
+      mic.textContent = "🎙️";
+      row.appendChild(ta); row.appendChild(mic);
+      block.appendChild(lab); block.appendChild(row);
+      host.appendChild(block);
+    });
+    CLASS_PACK.stages.forEach(function(st){
+      var dot = document.querySelector('.step-dot[data-step="' + st.step + '"]');
+      if(dot) dot.title = (st.step + 1) + ". " + st.title;
+    });
+    var callouts = document.querySelectorAll(".discuss-callout p");
+    for(var ci = 0; ci < callouts.length && ci < CLASS_PACK.teacherPrompts.length; ci++){
+      callouts[ci].innerHTML = "";
+      var strongEl = document.createElement("strong");
+      strongEl.textContent = "Pause & Discuss";
+      callouts[ci].appendChild(strongEl);
+      callouts[ci].appendChild(document.createTextNode(" " + CLASS_PACK.teacherPrompts[ci]));
+    }
+  }
+
   /* ---------------- Init ---------------- */
   function init(){
+    renderSynthesisStage();
+    var configIssues = validateClassConfig();
+    if(configIssues.length) console.warn("CLASS_PACK validation:", configIssues);
     setupSpeech();
     wireLensCards();
     wireShapeCards();
@@ -3914,7 +4195,14 @@
       renderFinalReveal();
     });
     document.getElementById("reviseBtn").addEventListener("click", goToWeakest);
-    document.getElementById("revealNextBtn").addEventListener("click", advanceReveal);
+    document.getElementById("revealNextBtn").addEventListener("click", function(){ advanceReveal(false); });
+    document.getElementById("revealSkipBtn").addEventListener("click", function(){ advanceReveal(true); });
+    document.getElementById("revealAnswerBox").addEventListener("input", function(){
+      var pr = document.getElementById("revealPrompts");
+      var field = pr.getAttribute("data-field");
+      if(field){ appState[field] = this.value; debouncedSave(); }
+      document.getElementById("revealNextBtn").disabled = !this.value.trim();
+    });
 
     teacherToggleBtn.addEventListener("click", toggleTeacherMode);
     document.addEventListener("click", teacherTouch);
