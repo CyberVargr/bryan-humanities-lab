@@ -423,6 +423,108 @@
   .follow-up::before{ content:"↳ "; }
   .progress-whisper{ flex:1; text-align:center; font-size:.82rem; color:var(--text-2); font-style:italic; }
 
+  /* ---------- Humanities meta layer: HUD, sheet, deck, dilemmas ---------- */
+  .unit-hud{
+    position:fixed; right:14px; top:118px; z-index:35; width:172px;
+    background:linear-gradient(165deg, rgba(42,38,32,0.92), rgba(28,26,24,0.92));
+    border:1px solid rgba(168,146,99,0.5); border-radius:10px;
+    padding:.8rem; display:flex; flex-direction:column; gap:.5rem; align-items:center;
+    box-shadow:0 6px 24px rgba(0,0,0,0.4);
+  }
+  .hud-avatar svg, .sheet-avatar svg{ image-rendering:pixelated; display:block; }
+  .hud-avatar{ width:72px; height:96px; }
+  .hud-avatar svg{ width:72px; height:96px; }
+  .hud-info{ width:100%; display:flex; flex-direction:column; gap:.35rem; }
+  .hud-name{ font-weight:700; letter-spacing:.2em; font-size:.8rem; color:#e8dcc0; text-align:center; }
+  .hud-row{ display:flex; justify-content:space-between; font-size:.74rem; color:#cbbf9f; }
+  .hud-job{ text-align:right; }
+  .hud-xpbar{ height:6px; border-radius:3px; background:rgba(0,0,0,0.45); border:1px solid rgba(168,146,99,0.4); overflow:hidden; }
+  .hud-xpfill{ height:100%; background:linear-gradient(90deg, #8a7440, #e0a94f); width:0; transition:width .5s ease; }
+  .hud-meta{ display:flex; justify-content:space-between; font-size:.68rem; color:#9a8f75; }
+  .hud-btn{ font-size:.78rem; padding:.35rem .8rem; align-self:center; }
+  @media (max-width:1240px){
+    .unit-hud{
+      position:static; width:auto; flex-direction:row; align-items:center;
+      margin:.6rem 1rem 0; padding:.5rem .8rem; gap:.8rem;
+    }
+    .hud-avatar, .hud-avatar svg{ width:36px; height:48px; }
+    .hud-info{ flex-direction:row; align-items:center; gap:.7rem; flex-wrap:wrap; }
+    .hud-name{ letter-spacing:.12em; }
+    .hud-xpbar{ width:90px; }
+    .hud-meta{ gap:.6rem; }
+  }
+  .profile-sheet{
+    position:fixed; inset:0; z-index:120; background:rgba(5,5,9,0.78);
+    display:flex; align-items:flex-start; justify-content:center; overflow-y:auto; padding:2.5rem 1rem;
+  }
+  .profile-sheet[hidden]{ display:none; }
+  .sheet-inner{
+    width:min(760px, 100%); background:linear-gradient(170deg, #262218, #1a1815);
+    border:1px solid rgba(168,146,99,0.55); border-radius:14px; padding:1.6rem;
+    color:#ded2b4;
+  }
+  .sheet-head{ display:flex; gap:1rem; align-items:center; }
+  .sheet-head > div:nth-child(2){ flex:1; }
+  .sheet-avatar{ width:96px; height:128px; }
+  .sheet-avatar svg{ width:96px; height:128px; }
+  .sheet-name{ font-size:1.3rem; font-weight:700; letter-spacing:.25em; }
+  .sheet-level{ color:#b8a87f; font-size:.9rem; margin-top:.2rem; }
+  .sheet-intro, .sheet-dev{ color:#c4b795; line-height:1.6; font-size:.93rem; }
+  .sheet-section{ margin-top:1.2rem; border-top:1px solid rgba(168,146,99,0.25); padding-top:1rem; }
+  .sheet-section h4{ margin:0 0 .6rem; font-size:.75rem; letter-spacing:.14em; text-transform:uppercase; color:#e0a94f; }
+  .implement-row{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .impl-btn{
+    font:inherit; cursor:pointer; padding:.45rem 1rem; border-radius:8px;
+    background:rgba(0,0,0,0.3); border:1px solid rgba(168,146,99,0.4); color:#ded2b4;
+  }
+  .impl-btn[aria-pressed="true"]{ background:#8a7440; color:#171512; border-color:#e0a94f; }
+  .sheet-job{ display:flex; align-items:center; gap:.7rem; font-size:.88rem; margin-bottom:.4rem; }
+  .sheet-job.locked{ opacity:.45; }
+  .sheet-job span:first-child{ width:104px; }
+  .sheet-job-bar{ flex:1; height:6px; background:rgba(0,0,0,0.4); border-radius:3px; overflow:hidden; }
+  .sheet-job-bar span{ display:block; height:100%; background:#e0a94f; }
+  .sheet-note, .sheet-align-body, .sheet-align-raw{ font-size:.84rem; color:#a89a78; line-height:1.55; }
+  .sheet-align-title{ font-size:1.05rem; color:#ecdfbe; margin:.2rem 0; }
+  .deck-gallery{ display:grid; grid-template-columns:repeat(auto-fill, minmax(110px,1fr)); gap:.8rem; }
+  .deck-card{
+    padding:0; border:1px solid rgba(168,146,99,0.4); border-radius:8px; overflow:hidden;
+    background:none; cursor:pointer; aspect-ratio:420/882;
+  }
+  .deck-card svg{ width:100%; height:100%; display:block; }
+  .deck-empty{ color:#a89a78; font-size:.88rem; }
+  .card-detail{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:1rem; }
+  @media (max-width:640px){ .card-detail{ grid-template-columns:1fr; } }
+  .card-detail-art svg{ width:100%; height:auto; display:block; border-radius:8px; }
+  .card-detail-meta h4{ font-size:1rem; letter-spacing:.05em; margin:0 0 .5rem; text-transform:none; color:#ecdfbe; }
+  .card-detail-meta p{ font-size:.86rem; color:#b8a87f; line-height:1.55; }
+  .card-detail-line{ font-style:italic; color:#ded2b4 !important; }
+  .sheet-actions{ display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1.4rem; }
+  .reward-panel{
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:130;
+    width:min(420px, 92vw); background:linear-gradient(170deg, #262218, #17150f);
+    border:1px solid #a89263; border-radius:12px; padding:1.6rem; text-align:center;
+    box-shadow:0 14px 60px rgba(0,0,0,0.6); color:#ded2b4;
+  }
+  .reward-panel[hidden]{ display:none; }
+  .reward-head{ letter-spacing:.3em; font-weight:700; color:#e0a94f; margin:0 0 .9rem; }
+  .reward-line{ margin:.4rem 0; font-size:.95rem; }
+  .reward-unlock{ color:#e0a94f; }
+  .dilemma-block{
+    margin-top:1.8rem; padding:1.3rem 1.4rem; border-radius:var(--radius-md);
+    background:rgba(224,169,79,0.05); border:1px solid rgba(168,146,99,0.35);
+  }
+  .dilemma-block h3{ margin:0 0 .5rem; font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; color:var(--amber); }
+  .dilemma-context{ color:var(--text-1); line-height:1.65; }
+  .dilemma-prompt{ color:var(--text-0); font-weight:600; line-height:1.6; }
+  .dilemma-options{ display:flex; flex-direction:column; gap:.5rem; margin:.8rem 0 1rem; }
+  .dilemma-opt{
+    font:inherit; text-align:left; cursor:pointer; padding:.7rem 1rem; border-radius:var(--radius-sm);
+    background:rgba(255,255,255,0.03); border:1px solid var(--panel-border); color:var(--text-1); line-height:1.5;
+  }
+  .dilemma-opt[aria-pressed="true"]{ border-color:var(--amber); color:var(--text-0); background:rgba(224,169,79,0.10); }
+  .dilemma-teacher{ font-size:.85rem; color:var(--text-2); font-style:italic; margin:.6rem 0 0; }
+  #artFrame.arcana{ aspect-ratio:105/188; }
+
   /* ---------- Footer nav ---------- */
   .bottom-nav{
     position:sticky; bottom:0; z-index:40;
@@ -495,6 +597,17 @@
     <span class="step-connector"></span>
     <button class="step-dot" data-step="9" title="10. Your Creation Has Taken Form">10</button>
   </nav>
+
+  <aside class="unit-hud" id="unitHud" aria-label="Scholar status">
+    <div class="hud-avatar" id="hudAvatar" aria-hidden="true"></div>
+    <div class="hud-info">
+      <div class="hud-name">BRYAN</div>
+      <div class="hud-row"><span id="hudLevel">LV 1</span><span class="hud-job" id="hudJob">Observer</span></div>
+      <div class="hud-xpbar" id="hudXpWrap" role="img" aria-label="Insight 0 of 100"><div class="hud-xpfill" id="hudXpFill"></div></div>
+      <div class="hud-meta"><span id="hudDeck">Cards 0</span><span id="hudStage">1/10</span></div>
+      <button class="btn btn-ghost hud-btn" id="hudProfileBtn" type="button">Profile</button>
+    </div>
+  </aside>
 
   <main class="stage">
     <div class="stage-inner">
@@ -689,6 +802,8 @@
           <span class="discuss-icon" aria-hidden="true">🗣️</span>
           <p><strong>Pause &amp; Discuss</strong> Out loud: what is something a person can carry that no camera could photograph? How might a painter show it anyway?</p>
         </div>
+
+        <div class="dilemma-host" data-stage="4"></div>
       </section>
 
       <!-- 5: ANIME BRIDGE -->
@@ -771,6 +886,8 @@
           <span class="discuss-icon" aria-hidden="true">🗣️</span>
           <p><strong>Pause &amp; Discuss</strong> Out loud: is exaggeration a kind of lying, or a kind of honesty? Can it be both at once?</p>
         </div>
+
+        <div class="dilemma-host" data-stage="6"></div>
       </section>
 
       <!-- 7: POETRY FORGE -->
@@ -1022,6 +1139,56 @@
 </div>
 
 <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+<input type="file" id="profileImportInput" accept=".json,application/json" hidden />
+
+<div class="profile-sheet" id="profileSheet" role="dialog" aria-modal="true" aria-label="Scholar profile" hidden>
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <div class="sheet-avatar" id="sheetAvatar" aria-hidden="true"></div>
+      <div>
+        <div class="sheet-name" id="sheetName">BRYAN</div>
+        <div class="sheet-level" id="sheetLevel">LV 1 · Observer</div>
+      </div>
+      <button class="btn btn-ghost" id="sheetCloseBtn" type="button" aria-label="Close profile">✕</button>
+    </div>
+    <p class="sheet-intro" id="sheetIntro" hidden>Welcome to the Humanities Unit. You are a scholar in the field: each finished class raises your level, develops a discipline, and earns one Humanities Arcana card. Choose the implement your scholar carries — it changes nothing but the sprite.</p>
+    <p class="sheet-dev" id="sheetDev"></p>
+    <div class="sheet-section">
+      <h4>Implement</h4>
+      <div class="implement-row" id="implementRow">
+        <button class="impl-btn" type="button" data-impl="lantern" aria-pressed="false">Lantern</button>
+        <button class="impl-btn" type="button" data-impl="quill" aria-pressed="false">Quill</button>
+        <button class="impl-btn" type="button" data-impl="compass" aria-pressed="false">Compass</button>
+        <button class="impl-btn" type="button" data-impl="thread" aria-pressed="false">Thread</button>
+      </div>
+    </div>
+    <div class="sheet-section">
+      <h4>Disciplines</h4>
+      <div id="sheetJobs"></div>
+      <p class="sheet-note">“Current discipline” describes your most-used approach so far — it is not who you are, and it will keep changing.</p>
+    </div>
+    <div class="sheet-section">
+      <h4>Interpretive Alignment</h4>
+      <p class="sheet-align-title" id="sheetAlignTitle">Alignment still forming.</p>
+      <p class="sheet-align-body" id="sheetAlignBody"></p>
+      <p class="sheet-align-raw" id="sheetAlignRaw" hidden></p>
+    </div>
+    <div class="sheet-section">
+      <h4>Humanities Arcana</h4>
+      <div class="deck-gallery" id="deckGallery"></div>
+      <div class="card-detail" id="cardDetail" hidden></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-secondary" id="profileExportBtn" type="button">Export Profile</button>
+      <button class="btn btn-secondary" id="profileImportBtn" type="button">Import Profile</button>
+      <button class="btn btn-ghost btn-danger" id="sheetResetBtn" type="button" hidden>Reset Profile (Teacher)</button>
+      <button class="btn btn-primary" id="sheetBeginBtn" type="button">Begin</button>
+    </div>
+  </div>
+</div>
+
+<div class="reward-panel" id="rewardPanel" role="dialog" aria-label="Class rewards" hidden></div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1119,7 +1286,48 @@
         { id: "synthViewerFeel", label: "What should a viewer feel before they understand why?" }
       ],
       namePrompt: "Only now — give the figure a name."
-    }
+    },
+    levelRewardLabel: "Field Study Complete",
+    /* Mature dilemmas: each option defends a real value; none is marked correct.
+       Hidden deltas move three quiet axes; students never see the mapping. */
+    ethicalDilemmas: [
+      {
+        id: "museumRemains", stage: 4,
+        context: "A museum's most-visited exhibit is a sacred object taken from another community a century ago. That community has formally asked for it back. The museum says display educates millions.",
+        prompt: "You sit on the museum's youth advisory board. What do you argue for?",
+        options: [
+          { id: "a", label: "Keep it displayed, but rewrite the labels to tell the whole story of how it was taken.", deltas: { structureAutonomy: 1, principleConsequence: -1 } },
+          { id: "b", label: "Return it, even though most people will never see it again.", deltas: { principleConsequence: 2, individualCommunity: 1 } },
+          { id: "c", label: "Commission an exact replica for display and return the original without a press release.", deltas: { principleConsequence: -2, individualCommunity: 1 } }
+        ],
+        justificationPrompt: "Defend your choice — what does it cost, and who pays that cost?",
+        teacherPrompt: "Who owns a story: the people it came from, or everyone it might teach?"
+      },
+      {
+        id: "leakedReports", stage: 6,
+        context: "Someone leaks documents to your school paper proving the school board hid building-safety reports for two years. Publishing everything names low-level clerks who followed orders; students are still in the building.",
+        prompt: "You edit the paper. What runs tomorrow?",
+        options: [
+          { id: "a", label: "Everything, immediately — people are still inside that building.", deltas: { individualCommunity: 2, structureAutonomy: -1 } },
+          { id: "b", label: "Give the board 48 hours to respond first, then publish with their answer.", deltas: { structureAutonomy: 2, principleConsequence: -1 } },
+          { id: "c", label: "Publish the health findings now, but withhold the clerks' names.", deltas: { principleConsequence: 1, individualCommunity: 1 } }
+        ],
+        justificationPrompt: "Whose harm weighed most in your decision — and whose did you accept?",
+        teacherPrompt: "Is a truth that hurts the wrong people still the truth that should be told first?"
+      },
+      {
+        id: "predictiveFlags", stage: 6,
+        context: "Your school can buy software that predicts which students will fail this year, so teachers can intervene early. It is often right — and being flagged changes how teachers treat you.",
+        prompt: "The student council gets one vote on adopting it. Yours?",
+        options: [
+          { id: "a", label: "Refuse it — a label can build the exact future it predicts.", deltas: { structureAutonomy: -2, principleConsequence: 1 } },
+          { id: "b", label: "Adopt it, but every student can see and contest their own flag.", deltas: { structureAutonomy: 1, individualCommunity: 1 } },
+          { id: "c", label: "Run it silently for one year first and measure what it actually does.", deltas: { principleConsequence: -2, structureAutonomy: 1 } }
+        ],
+        justificationPrompt: "What would change your mind — what evidence, and from whom?",
+        teacherPrompt: "Can a prediction ever be neutral once someone acts on it?"
+      }
+    ]
   };
   /* Schemas: the documented contract each config must satisfy (checked by validateClassConfig) */
   var CLASS_PACK_SCHEMA = { required: ["id","title","coreQuestion","stages","teacherPrompts","transitions","revealPrompts","synthesis"], stageSteps: 10 };
@@ -1240,6 +1448,23 @@
       if(!(VISUAL_THEME_SCHEMA.required[i] in VISUAL_THEME)) issues.push("VISUAL_THEME missing: " + VISUAL_THEME_SCHEMA.required[i]);
     }
     for(i = 0; i < FIELD_IDS.length; i++){ if(!FIELD_META[FIELD_IDS[i]]) issues.push("field missing export metadata: " + FIELD_IDS[i]); }
+    var dSeen = {};
+    (CLASS_PACK.ethicalDilemmas || []).forEach(function(dl){
+      if(dSeen[dl.id]) issues.push("duplicate dilemma id: " + dl.id);
+      dSeen[dl.id] = 1;
+      ETHICAL_DILEMMA_SCHEMA.required.forEach(function(rk){ if(!(rk in dl)) issues.push("dilemma " + dl.id + " missing " + rk); });
+      (dl.options || []).forEach(function(o){
+        for(var ax in o.deltas){
+          if(!o.deltas.hasOwnProperty(ax)) continue;
+          if(ETHICAL_DILEMMA_SCHEMA.axes.indexOf(ax) === -1) issues.push("dilemma " + dl.id + " unknown axis " + ax);
+          else if(Math.abs(o.deltas[ax]) > ETHICAL_DILEMMA_SCHEMA.maxDelta) issues.push("dilemma " + dl.id + " delta out of range " + ax);
+        }
+      });
+    });
+    ARCANA_THEME.families.forEach(function(fam){ if(!ARCANA_FAMILIES[fam]) issues.push("unknown Arcana family: " + fam); });
+    var defProf = createDefaultMetaProfile();
+    META_PROFILE_SCHEMA.required.forEach(function(rk){ if(!(rk in defProf)) issues.push("meta profile missing export key: " + rk); });
+    JOB_CONFIG_SCHEMA.jobs.forEach(function(jb){ if(!(jb in defProf.jobMastery)) issues.push("unknown job id: " + jb); });
     return issues;
   }
   function lensConf(){
@@ -1737,6 +1962,7 @@
     if(currentStep === 9){ updateLensEchoes(); renderFinalReveal(); renderTeacherSummary(); }
     window.scrollTo({ top:0, behavior:"smooth" });
     updateWhisper();
+    if(typeof updateHud === "function") updateHud();
     debouncedSave();
   }
 
@@ -1935,6 +2161,7 @@
   var lastData = null;
   var lastFeatures = null;
   var lastPlan = null;
+  var lastSceneCtx = null;
   var lastArtPrompt = "";
   var weakestFieldId = null;
 
@@ -2886,6 +3113,21 @@
     revealLensResponse: { label:"Reveal — lens response", step:9, kind:"abstract" },
     revealPersonalConnection: { label:"Reveal — personal connection", step:9, kind:"abstract" }
   };
+  /* config-driven dilemma fields register into the same durable state system */
+  (CLASS_PACK.ethicalDilemmas || []).forEach(function(dl){
+    var cId = "dilemmaChoice_" + dl.id, wId = "dilemmaWhy_" + dl.id;
+    if(FIELD_IDS.indexOf(cId) === -1){ FIELD_IDS.push(cId); FIELD_IDS.push(wId); appState[cId] = ""; appState[wId] = ""; }
+    FIELD_META[cId] = { label: "Dilemma choice — " + dl.id, step: dl.stage || 6, kind: "line" };
+    FIELD_META[wId] = { label: "Dilemma reasoning — " + dl.id, step: dl.stage || 6, kind: "abstract" };
+  });
+  function refreshDilemmaChoices(){
+    (CLASS_PACK.ethicalDilemmas || []).forEach(function(dl){
+      var chosen = appState["dilemmaChoice_" + dl.id] || "";
+      document.querySelectorAll('.dilemma-host [data-dilemma-opt="' + dl.id + '"]').forEach(function(b){
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-opt") === chosen));
+      });
+    });
+  }
   var VISUAL_FIELDS = ["bodyShape","scene1Camera","scene2ColorLight","scene3Posture","colorMood","characterDescription","bestPoemLine","shapeCharacter","animeEmotionDesign"];
   var WEAK_CANDIDATES = ["bodyShape","characterPower","characterWeakness","colorMood","mainEmotion","scene1Camera","scene2ColorLight","scene3Posture","characterDescription","bestPoemLine","synthWant","synthRefuse","synthUnresolved"];
 
@@ -3004,6 +3246,7 @@
     else if(F.specificity.concrete + F.sensoryTotal >= 8) msg = PV.evidence || "Your interpretation now has visual evidence.";
     else if(F.motifs.index.freedom || F.flags.seaVast) msg = PV.open || "The frame is becoming more open.";
     if(msg !== lastWhisper){ lastWhisper = msg; el.textContent = msg; }
+    if(typeof updateHudXp === "function") updateHudXp(F);
   }
 
   /* ---- judgment ---- */
@@ -3206,53 +3449,75 @@
   }
   function shadeHex(h, f){ return f >= 0 ? mixHex(h, "#ffffff", f) : mixHex(h, "#000000", -f); }
 
-  function buildFallbackSvg(d){
-    /* Deterministic portrait driven by the semantic plan: same answers -> same portrait;
-       punctuation/case/whitespace never change it (all inputs are normalized features). */
-    var F = lastFeatures || analyzeResponseContent(collectAnswers());
-    var pp = lastPlan || derivePortraitPlan(d, F);
-    var plan = pp.plan;
-    var rng = makeRng(((F.seed + revealSeed * 7919) >>> 0));
+  function computeSceneCtx(d, F, plan){
     var base = colorWordToHex(d.colorMood || d.moodWeather || F.firstColorWord);
     var lightT = " " + (F.norm.scene2ColorLight || "") + " " + (F.norm.colorMood || "") + " " + (F.norm.moodWeather || "") + " ";
     var cold = /\b(cold|blue|grey|gray|pale|ice|icy|winter|moon|silver)\b/.test(lightT);
     var warm = /\b(warm|gold|golden|amber|orange|yellow|sun|candle|fire|burning)\b/.test(lightT);
     var dim = /\b(dim|dark|darker|shadow|night|dusk|low)\b/.test(lightT);
-    var TL = VISUAL_THEME.lighting;
-    var wall = cold ? TL.coldWall : warm ? TL.warmWall : dim ? TL.dimWall : TL.neutralWall;
-    /* warm + cool language together = warm light against a cool room */
-    var spot = (cold && warm) ? TL.warmSpot : cold ? TL.coldSpot : warm ? TL.warmSpot : TL.neutralSpot;
-    var skin = mixHex(base, "#d9b08c", 0.55);
-    var accent = mixHex(base, "#ffffff", 0.4);
-    var isAnim = d.lens === "animation";
-
     var bodyN = " " + (F.norm.bodyShape || "") + " ";
     var roundBoost = (d.shape === "round") || /\b(round|big|heavy|large|full|wide|soft)\b/.test(bodyN);
     var massW = roundBoost ? VISUAL_THEME.proportion.massBoost : 1;
-    var handScaleSem = (plan.handMode === "big" || d.shape === "hands") ? 1.5 : (plan.handMode === "fist" ? 0.95 : 1.05);
-    var eyeEmph = ((d.shape === "eyes") ? 1 : 0) + (plan.eyeBoost ? 1 : 0);
-    var tinyMouth = (d.shape === "mouth") || !!F.motifs.index.silence;
-    var bigFeet = (d.shape === "feet") || !!plan.feetPlanted;
-    var bigShadow = (d.shape === "shadow") || /\bshadow\b/.test(bodyN);
-
     var t0 = F.tones.length ? F.tones[0].tone : "";
-    var sad = t0 === "lonely" || t0 === "ashamed";
-    var afraid = t0 === "anxious";
-    var glad = t0 === "playful" || t0 === "hopeful" || t0 === "curious";
-
-    var hunched = !!plan.hunch && !plan.upright;
-    var powerN = " " + (F.norm.characterPower || "") + " ";
-    var qTheme = /\b(question|questions|curious|ask|asks|wonder|why)\b/.test(powerN);
-    var lightTheme = /\b(light|glow|glows|sun|lantern|star|shine|shines)\b/.test(powerN);
-    var lockTheme = plan.chest.type === "lock";
-    var movement = F.sensory.movement >= 1 || plan.openSpace === 1;
+    var powerN = " " + (F.norm.characterPower || F.norm.synthWant || "") + " ";
     var focusN = " " + (F.norm.scene1Camera || "") + " ";
     var focusHands = /\bhands?\b/.test(focusN);
     var focusFace = /\b(face|eye|eyes|head|mouth|expression)\b/.test(focusN);
-    var spotCx = focusHands ? 300 + Math.round(160 * massW) : 300 + plan.figureDx;
-    var spotCy = focusFace ? 210 : (focusHands ? 520 : 400);
-    var gazeShiftX = Math.round(plan.gazeX * 4);
-    var gazeShiftY = Math.round(plan.gazeY * 2);
+    return {
+      base: base, cold: cold, warm: warm, dim: dim,
+      lens: d.lens || "", isAnim: d.lens === "animation",
+      massW: massW,
+      handScaleSem: (plan.handMode === "big" || d.shape === "hands") ? 1.5 : (plan.handMode === "fist" ? 0.95 : 1.05),
+      eyeEmph: ((d.shape === "eyes") ? 1 : 0) + (plan.eyeBoost ? 1 : 0),
+      tinyMouth: (d.shape === "mouth") || !!F.motifs.index.silence,
+      bigFeet: (d.shape === "feet") || !!plan.feetPlanted,
+      bigShadow: (d.shape === "shadow") || /\bshadow\b/.test(bodyN),
+      sad: t0 === "lonely" || t0 === "ashamed",
+      afraid: t0 === "anxious",
+      glad: t0 === "playful" || t0 === "hopeful" || t0 === "curious",
+      hunched: !!plan.hunch && !plan.upright,
+      qTheme: /\b(question|questions|curious|ask|asks|wonder|why)\b/.test(powerN),
+      lightTheme: /\b(light|glow|glows|sun|lantern|star|shine|shines)\b/.test(powerN),
+      lockTheme: plan.chest.type === "lock",
+      movement: F.sensory.movement >= 1 || plan.openSpace === 1,
+      focusHands: focusHands, focusFace: focusFace,
+      hasPower: !!(F.norm.characterPower || F.norm.synthWant),
+      spotCx: focusHands ? 300 + Math.round(160 * massW) : 300 + plan.figureDx,
+      spotCy: focusFace ? 210 : (focusHands ? 520 : 400),
+      gazeShiftX: Math.round(plan.gazeX * 4),
+      gazeShiftY: Math.round(plan.gazeY * 2)
+    };
+  }
+
+  function buildFallbackSvg(d, override){
+    /* Deterministic scene renderer. Live path derives everything from current state;
+       with `override` {plan, ctx, seed} it re-renders exactly from a stored deck recipe. */
+    var plan, ctx, rng;
+    if(override){
+      plan = override.plan;
+      ctx = override.ctx;
+      rng = makeRng((override.seed >>> 0));
+    } else {
+      var F = lastFeatures || analyzeResponseContent(collectAnswers());
+      var pp = lastPlan || derivePortraitPlan(d, F);
+      plan = pp.plan;
+      ctx = computeSceneCtx(d, F, plan);
+      lastSceneCtx = ctx;
+      rng = makeRng(((F.seed + revealSeed * 7919) >>> 0));
+    }
+    var TL = VISUAL_THEME.lighting;
+    var base = ctx.base, cold = ctx.cold, warm = ctx.warm, dim = ctx.dim;
+    var wall = cold ? TL.coldWall : warm ? TL.warmWall : dim ? TL.dimWall : TL.neutralWall;
+    var spot = (cold && warm) ? TL.warmSpot : cold ? TL.coldSpot : warm ? TL.warmSpot : TL.neutralSpot;
+    var skin = mixHex(base, "#d9b08c", 0.55);
+    var accent = mixHex(base, "#ffffff", 0.4);
+    var isAnim = ctx.isAnim, massW = ctx.massW, handScaleSem = ctx.handScaleSem, eyeEmph = ctx.eyeEmph;
+    var tinyMouth = ctx.tinyMouth, bigFeet = ctx.bigFeet, bigShadow = ctx.bigShadow;
+    var sad = ctx.sad, afraid = ctx.afraid, glad = ctx.glad, hunched = ctx.hunched;
+    var qTheme = ctx.qTheme, lightTheme = ctx.lightTheme, lockTheme = ctx.lockTheme, movement = ctx.movement;
+    var focusHands = ctx.focusHands, focusFace = ctx.focusFace;
+    var spotCx = ctx.spotCx, spotCy = ctx.spotCy;
+    var gazeShiftX = ctx.gazeShiftX, gazeShiftY = ctx.gazeShiftY;
 
     function motifGlyph(kind, x, y, col){
       switch(kind){
@@ -3295,7 +3560,7 @@
     s.push('<radialGradient id="rvlVig" cx="0.5" cy="0.45" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="1"/></radialGradient>');
     s.push('</defs>');
     s.push('<rect width="600" height="800" fill="' + wall + '"/>');
-    var sceneTilt = d.lens === "strange" ? ' transform="rotate(-2 300 400)"' : "";
+    var sceneTilt = ctx.lens === "strange" ? ' transform="rotate(-2 300 400)"' : "";
     s.push('<g' + sceneTilt + '>');
     s.push('<ellipse cx="' + spotCx + '" cy="' + spotCy + '" rx="330" ry="430" fill="url(#rvlSpot)"/>');
     if(plan.splitLight) s.push('<ellipse cx="' + (600 - spotCx) + '" cy="' + (spotCy + 90) + '" rx="290" ry="390" fill="url(#rvlSpot2)"/>');
@@ -3411,9 +3676,9 @@
       var sx1 = shaftFromLeft ? -20 : 620, sx2 = shaftFromLeft ? 170 : 430;
       s.push('<polygon points="' + sx1 + ',30 ' + sx2 + ',30 ' + (330 + plan.figureDx) + ',470 ' + (250 + plan.figureDx) + ',500" fill="' + spot + '" opacity="0.05"/>');
     }
-    if(d.lens === "poetry"){ for(var pl = 0; pl < 3; pl++) s.push('<rect x="58" y="' + (116 + pl * 30) + '" width="' + (200 - pl * 42) + '" height="3" rx="1.5" fill="rgba(255,255,255,0.10)"/>'); }
-    if(d.lens === "emotion") s.push('<circle cx="300" cy="480" r="272" fill="none" stroke="' + accent + '" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="4 12"/>');
-    if(d.lens === "character") s.push('<rect x="176" y="752" width="248" height="26" rx="7" fill="' + shadeHex(wall, -0.5) + '"/>');
+    if(ctx.lens === "poetry"){ for(var pl = 0; pl < 3; pl++) s.push('<rect x="58" y="' + (116 + pl * 30) + '" width="' + (200 - pl * 42) + '" height="3" rx="1.5" fill="rgba(255,255,255,0.10)"/>'); }
+    if(ctx.lens === "emotion") s.push('<circle cx="300" cy="480" r="272" fill="none" stroke="' + accent + '" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="4 12"/>');
+    if(ctx.lens === "character") s.push('<rect x="176" y="752" width="248" height="26" rx="7" fill="' + shadeHex(wall, -0.5) + '"/>');
     if(bigShadow) s.push('<ellipse cx="330" cy="430" rx="155" ry="305" fill="#000" opacity="0.28" filter="url(#rvlBlur)"/>');
     s.push('<g transform="translate(' + (300 + plan.figureDx) + ' 480) scale(' + plan.figureScale + ') translate(-300 -480)">');
     if(plan.echoes){
@@ -3663,7 +3928,7 @@
         s.push('<circle cx="' + (ex2 + 4) + '" cy="' + (ey2 + 16) + '" r="1.6" fill="' + accent + '" opacity="' + eop.toFixed(2) + '"/>');
       } else if(lightTheme){
         s.push('<circle cx="' + ex2 + '" cy="' + ey2 + '" r="' + Math.max(3, 9 - m * 2) + '" fill="' + spot + '" opacity="' + (eop + 0.1).toFixed(2) + '"/>');
-      } else if(d.power){
+      } else if(ctx.hasPower){
         s.push('<circle cx="' + ex2 + '" cy="' + ey2 + '" r="' + Math.max(2.5, 5.5 - m) + '" fill="' + accent + '" opacity="' + (eop + 0.12).toFixed(2) + '"/>');
       }
     }
@@ -3712,7 +3977,13 @@
   }
 
   /* ---- reveal rendering & artwork flow ---- */
+  function renderLiveArcana(){
+    var recipe = buildArcanaRecipe(CLASS_PACK.id, CLASS_PACK.title, deriveInsightXP(lastFeatures), {}, loadMetaProfile());
+    return renderArcanaCardSVG(recipe);
+  }
   function setArtState(state){
+    var frame = document.getElementById("artFrame");
+    if(frame) frame.classList.toggle("arcana", state === "svg");
     document.getElementById("artPlaceholder").hidden = state !== "placeholder";
     document.getElementById("artLoading").hidden = state !== "loading";
     document.getElementById("artImage").hidden = state !== "image";
@@ -3767,7 +4038,7 @@
       applyRevealStage();
     }
     function showFallback(withError){
-      document.getElementById("artSvgHost").innerHTML = buildFallbackSvg(lastData);
+      document.getElementById("artSvgHost").innerHTML = renderLiveArcana();
       setArtState("svg");
       document.getElementById("artErrorBanner").hidden = !withError;
       playCurtain();
@@ -3843,6 +4114,7 @@
     }
     revealStage++;
     applyRevealStage();
+    if(revealStage === 4) awardClassCompletion(); /* idempotent: completionRecords guards every reward */
   }
   function renderCuratorComparison(){
     /* neutral comparison — never "the app is right, you are wrong" */
@@ -3990,7 +4262,7 @@
     if(artRevealed){
       if(ART_ENDPOINT){ generateArtwork(); }
       else {
-        document.getElementById("artSvgHost").innerHTML = buildFallbackSvg(d);
+        document.getElementById("artSvgHost").innerHTML = renderLiveArcana();
         setArtState("svg");
       }
     } else {
@@ -4083,6 +4355,788 @@
     }
   }
 
+  /* ============================================================
+     HUMANITIES META LAYER — persistent scholar profile, pixel avatar,
+     tactical HUD, Insight XP, discipline mastery, interpretive alignment,
+     and the Humanities Arcana deck.
+     ORIGINALITY GUARDRAIL: This interface uses broad tactical-RPG and
+     ceremonial-card design principles. It contains no Tactics Ogre assets,
+     characters, names, sprites, card illustrations, logos, UI reproductions,
+     or copied layouts. The Humanities Arcana visual system is original and
+     procedural. No named artist is imitated.
+     ============================================================ */
+  var PROFILE_KEY = "bryanHumanitiesProfile_v1";
+  var DECK_CAP = 40; /* documented safe deck size */
+  var META_PROFILE_SCHEMA = { version: 1, required: ["version","studentName","level","classesCompleted","totalInsightXP","currentJob","unlockedJobs","jobMastery","alignment","avatar","deck","completionRecords"] };
+  var JOB_CONFIG_SCHEMA = { jobs: ["observer","storywright","interpreter","chronicler","dialectician","curator"], unlockAt: 15, hybridMargin: 3, perClassCap: 12 };
+  var PIXEL_AVATAR_SCHEMA = { width: 24, height: 32, maxFrames: 2, implements: ["lantern","quill","compass","thread"] };
+  var ETHICAL_DILEMMA_SCHEMA = { axes: ["structureAutonomy","principleConsequence","individualCommunity"], maxDelta: 2, required: ["id","prompt","context","options","justificationPrompt","teacherPrompt"] };
+  var ARCANA_THEME_SCHEMA = { required: ["parchment","ink","frame","families"] };
+  var JOB_LABELS = { observer: "Observer", storywright: "Storywright", interpreter: "Interpreter", chronicler: "Chronicler", dialectician: "Dialectician", curator: "Curator" };
+  var ALIGNMENT_TITLES = [
+    { t: "Principled Dissenter",      test: function(a){ return a.principleConsequence >= 2 && a.structureAutonomy <= -1; } },
+    { t: "Pragmatic Steward",         test: function(a){ return a.principleConsequence <= -2 && a.structureAutonomy >= 1; } },
+    { t: "Civic Guardian",            test: function(a){ return a.individualCommunity >= 2 && a.structureAutonomy >= 1; } },
+    { t: "Community Reformer",        test: function(a){ return a.individualCommunity >= 2 && a.structureAutonomy <= -1; } },
+    { t: "Reflective Individualist",  test: function(a){ return a.individualCommunity <= -2 && a.principleConsequence >= 1; } },
+    { t: "Autonomous Caretaker",      test: function(a){ return a.structureAutonomy <= -2 && a.individualCommunity >= 1; } },
+    { t: "Independent Mediator",      test: function(a){ return a.structureAutonomy <= -1; } },
+    { t: "Balanced Advocate",         test: function(){ return true; } }
+  ];
+
+  function nowIso(){ return new Date().toISOString(); }
+  function createDefaultMetaProfile(){
+    return {
+      version: 1, studentName: STUDENT_NAME || "Bryan",
+      level: 1, classesCompleted: 0, totalInsightXP: 0,
+      currentJob: "observer", jobOverride: "",
+      unlockedJobs: ["observer"],
+      jobMastery: { observer: 0, storywright: 0, interpreter: 0, chronicler: 0, dialectician: 0, curator: 0 },
+      alignment: { structureAutonomy: 0, principleConsequence: 0, individualCommunity: 0, confidence: 0, dilemmasAnswered: 0, answeredIds: [], classesRepresented: [] },
+      avatar: { base: "scholar", implement: "", paletteId: "slateAmber", variantSeed: 0 },
+      deck: [], completionRecords: {},
+      createdAt: nowIso(), updatedAt: nowIso()
+    };
+  }
+  function validateMetaProfile(p){
+    if(!p || typeof p !== "object" || Array.isArray(p)) return false;
+    for(var i = 0; i < META_PROFILE_SCHEMA.required.length; i++){
+      if(!(META_PROFILE_SCHEMA.required[i] in p)) return false;
+    }
+    if(typeof p.level !== "number" || typeof p.classesCompleted !== "number") return false;
+    if(!p.jobMastery || typeof p.jobMastery !== "object") return false;
+    if(Object.prototype.toString.call(p.deck) !== "[object Array]") return false;
+    for(var di = 0; di < p.deck.length; di++){
+      var c = p.deck[di];
+      if(!c || !c.classId || !c.plan || !c.ctx || typeof c.seed !== "number") return false;
+      if(typeof c.svg === "string") return false; /* recipes only — never stored SVG */
+    }
+    return true;
+  }
+  function migrateMetaProfile(p){
+    if(!p.version) p.version = 1;
+    var def = createDefaultMetaProfile(), k;
+    for(k in def){ if(def.hasOwnProperty(k) && !(k in p)) p[k] = def[k]; }
+    for(k in def.jobMastery){ if(def.jobMastery.hasOwnProperty(k) && !(k in p.jobMastery)) p.jobMastery[k] = 0; }
+    for(k in def.alignment){ if(def.alignment.hasOwnProperty(k) && !(k in p.alignment)) p.alignment[k] = def.alignment[k]; }
+    if(p.deck.length > DECK_CAP) p.deck = p.deck.slice(-DECK_CAP);
+    return p;
+  }
+  var metaProfile = null;
+  function loadMetaProfile(){
+    if(metaProfile) return metaProfile;
+    var raw = null;
+    try{ raw = localStorage.getItem(PROFILE_KEY); }catch(e){}
+    if(raw){
+      try{
+        var p = JSON.parse(raw);
+        if(validateMetaProfile(p)){ metaProfile = migrateMetaProfile(p); return metaProfile; }
+        console.warn("Meta profile invalid; starting fresh (class save untouched).");
+      }catch(e){ console.warn("Meta profile unreadable; starting fresh (class save untouched)."); }
+    }
+    metaProfile = createDefaultMetaProfile();
+    return metaProfile;
+  }
+  function saveMetaProfile(p){
+    metaProfile = p || metaProfile;
+    if(!metaProfile) return;
+    metaProfile.updatedAt = nowIso();
+    try{ localStorage.setItem(PROFILE_KEY, JSON.stringify(metaProfile)); }catch(e){}
+  }
+  function exportMetaProfile(){
+    var blob = new Blob([JSON.stringify(loadMetaProfile(), null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "bryan-humanities-profile-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Profile exported");
+  }
+  function mergeMetaProfileSafely(incoming){
+    var cur = loadMetaProfile();
+    var m = migrateMetaProfile(incoming);
+    m.level = Math.max(m.level, cur.level);
+    m.classesCompleted = Math.max(m.classesCompleted, cur.classesCompleted);
+    m.totalInsightXP = Math.max(m.totalInsightXP, cur.totalInsightXP);
+    for(var j in cur.jobMastery){ if(cur.jobMastery.hasOwnProperty(j)) m.jobMastery[j] = Math.max(m.jobMastery[j] || 0, cur.jobMastery[j]); }
+    cur.unlockedJobs.forEach(function(u){ if(m.unlockedJobs.indexOf(u) === -1) m.unlockedJobs.push(u); });
+    cur.deck.forEach(function(card){
+      var found = false;
+      for(var i = 0; i < m.deck.length; i++){ if(m.deck[i].classId === card.classId){ found = true; break; } }
+      if(!found) m.deck.push(card);
+    });
+    for(var cid in cur.completionRecords){ if(cur.completionRecords.hasOwnProperty(cid) && !m.completionRecords[cid]) m.completionRecords[cid] = cur.completionRecords[cid]; }
+    if(m.deck.length > DECK_CAP) m.deck = m.deck.slice(-DECK_CAP);
+    return m;
+  }
+  function importMetaProfile(json){
+    var data;
+    try{ data = JSON.parse(json); }catch(e){ showToast("Profile import failed — not valid JSON. Nothing was changed."); return false; }
+    if(!validateMetaProfile(data)){ showToast("Profile import failed — not a scholar profile. Nothing was changed."); return false; }
+    metaProfile = mergeMetaProfileSafely(data);
+    saveMetaProfile(metaProfile);
+    updateAvatarFromProfile();
+    updateHud();
+    showToast("Profile imported ✓");
+    return true;
+  }
+  function resetMetaProfile(){
+    if(!teacherUnlocked){ showToast("Teacher Mode is required to reset the profile."); return; }
+    if(!confirm("Reset the persistent scholar profile? Class answers are NOT affected.")) return;
+    metaProfile = createDefaultMetaProfile();
+    saveMetaProfile(metaProfile);
+    updateAvatarFromProfile();
+    updateHud();
+    showToast("Profile reset");
+  }
+
+  /* ---------------- Pixel scholar (original 24x32 sprite system) ---------------- */
+  var PIXEL_PALETTES = {
+    slateAmber: { "1": "#23222b", "2": "#5a5c6e", "3": "#7c7f93", "4": "#d9b08c", "5": "#3a3630", "6": "#e0a94f", "7": "#efeadd", "8": "#8a6f45", "9": "#42596b" }
+  };
+  /* 24x32 base scholar: '.'=transparent, digits index the palette */
+  var PIXEL_AVATAR_CONFIG = { w: 24, h: 32, base: [
+    "........................",
+    "........................",
+    ".........111111.........",
+    "........15555551........",
+    ".......1555555551.......",
+    ".......1554444551.......",
+    ".......1544444451.......",
+    ".......1544141451.......",
+    ".......1544444451.......",
+    "........14444441........",
+    ".........144441.........",
+    "........12222221........",
+    ".......1222222221.......",
+    "......122232232221......",
+    "......122222222221......",
+    ".....12212222212221.....",
+    ".....12212222212221.....",
+    ".....12212322232221.....",
+    ".....14412222212441.....",
+    "......11122222211.......",
+    "........12222221........",
+    "........12222221........",
+    "........12233221........",
+    "........12222221........",
+    "........11111111........",
+    ".........122221.........",
+    ".........122221.........",
+    ".........122221.........",
+    ".........122221.........",
+    ".........155551.........",
+    "........15555551........",
+    "........11111111........",
+    "........................"
+  ] };
+  /* job overlays: readable pixel patches [x, y, paletteIndex] */
+  var PIXEL_JOB_OVERLAYS = {
+    observer:     [[9,13,7],[10,13,7],[9,14,7],[10,14,7]],                                  /* notebook at chest */
+    storywright:  [[16,11,6],[17,12,6],[18,13,6],[17,14,6],[9,13,7],[10,13,7]],             /* motion scarf tail */
+    interpreter:  [[8,12,9],[9,12,9],[10,12,9],[11,12,9],[12,12,9],[13,12,9],[14,12,9],[15,12,9]], /* layered mantle line */
+    chronicler:   [[5,14,8],[5,15,8],[5,16,8],[5,17,8],[4,15,5],[4,16,5]],                  /* scroll case at side */
+    dialectician: [[11,12,9],[12,12,6],[11,20,9],[12,20,6]],                                 /* divided cloak edge */
+    curator:      [[8,11,8],[15,11,8],[9,12,6],[14,12,6]]                                    /* restrained shoulder trim */
+  };
+  var PIXEL_IMPLEMENTS = {
+    lantern: [[19,15,8],[19,16,6],[19,17,6],[19,18,8],[18,16,6]],
+    quill:   [[19,13,7],[19,14,7],[19,15,8],[19,16,8]],
+    compass: [[18,15,8],[19,14,8],[20,15,8],[19,16,8],[19,15,6]],
+    thread:  [[19,14,6],[18,15,6],[19,16,6],[20,17,6],[19,18,6]]
+  };
+  function buildPixelAvatarRecipe(profile){
+    var p = profile || loadMetaProfile();
+    var job = p.jobOverride || p.currentJob || "observer";
+    return {
+      base: PIXEL_AVATAR_CONFIG.base,
+      paletteId: p.avatar.paletteId || "slateAmber",
+      overlay: PIXEL_JOB_OVERLAYS[job] || PIXEL_JOB_OVERLAYS.observer,
+      implement: PIXEL_IMPLEMENTS[p.avatar.implement] || null,
+      seed: p.avatar.variantSeed || 0
+    };
+  }
+  function renderAvatarFrame(recipe, frameIndex){
+    var pal = PIXEL_PALETTES[recipe.paletteId] || PIXEL_PALETTES.slateAmber;
+    var out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 32" shape-rendering="crispEdges" role="img" aria-label="Pixel scholar avatar">'];
+    var bob = frameIndex === 1 ? 1 : 0;
+    for(var y = 0; y < PIXEL_AVATAR_CONFIG.h; y++){
+      var row = recipe.base[y] || "";
+      var yy = (y < 11 ? y + bob : y); /* two-frame idle: head bobs one pixel */
+      for(var x = 0; x < PIXEL_AVATAR_CONFIG.w; x++){
+        var ch = row.charAt(x);
+        if(ch && ch !== "." && pal[ch]) out.push('<rect x="' + x + '" y="' + yy + '" width="1" height="1" fill="' + pal[ch] + '"/>');
+      }
+    }
+    (recipe.overlay || []).forEach(function(px){ out.push('<rect x="' + px[0] + '" y="' + px[1] + '" width="1" height="1" fill="' + (pal[String(px[2])] || "#fff") + '"/>'); });
+    (recipe.implement || []).forEach(function(px){ out.push('<rect x="' + px[0] + '" y="' + (px[1] + bob) + '" width="1" height="1" fill="' + (pal[String(px[2])] || "#fff") + '"/>'); });
+    out.push('</svg>');
+    return out.join("");
+  }
+  var avatarFrameIdx = 0, avatarTimer = null;
+  function renderPixelAvatar(recipe, target){
+    if(!target) return;
+    target.innerHTML = renderAvatarFrame(recipe, avatarFrameIdx);
+  }
+  function updateAvatarFromProfile(){
+    var recipe = buildPixelAvatarRecipe(loadMetaProfile());
+    renderPixelAvatar(recipe, document.getElementById("hudAvatar"));
+    renderPixelAvatar(recipe, document.getElementById("sheetAvatar"));
+  }
+  function startAvatarIdle(){
+    if(avatarTimer) clearInterval(avatarTimer);
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    avatarTimer = setInterval(function(){
+      if(document.hidden) return; /* pause when page hidden */
+      avatarFrameIdx = avatarFrameIdx ? 0 : 1;
+      updateAvatarFromProfile();
+    }, 900);
+  }
+
+  /* ---------------- Insight XP (0-100; quality-weighted, never raw length) ---------------- */
+  function deriveInsightXP(Fopt){
+    var F = Fopt || lastFeatures || analyzeResponseContent(collectAnswers());
+    var scores = computeScores(F);
+    var core = ["scene1Emotion","scene1Truth","scene1Camera","invisibleWeather","moodWeather","scene2ColorLight","realisticLie","smallerThanFeeling","scene3Posture","poemText","synthWant","synthRefuse","synthUnresolved","finalReflection"];
+    var answered = 0;
+    core.forEach(function(id){ if((appState[id] || "").trim()) answered++; });
+    /* anti-gaming: heavy word repetition damps quality credit, never boosts it */
+    var freq = {}, worst = 0, fid, toks, i;
+    for(fid in F.norm){ if(F.norm.hasOwnProperty(fid) && F.norm[fid]){
+      toks = F.norm[fid].split(" ");
+      for(i = 0; i < toks.length; i++){
+        if(toks[i].length < 4 || STOP_WORDS.indexOf(toks[i]) !== -1) continue;
+        freq[toks[i]] = (freq[toks[i]] || 0) + 1;
+        if(freq[toks[i]] > worst) worst = freq[toks[i]];
+      }
+    }}
+    var damp = worst >= 8 ? 0.7 : worst >= 6 ? 0.85 : 1;
+    var part = (answered / core.length) * 15;
+    var spec = (Math.min(scores.visual, 96) / 96) * 20 * damp;
+    var evid = (Math.min(F.specificity.causal + F.specificity.example, 6) / 6) * 20 * damp;
+    var depth = (Math.min(scores.coherence, 96) / 96) * 20;
+    var contr = F.primaryTension ? F.primaryTension.confidence * 10 : 0;
+    var transfer = (Math.min(scores.originality, 96) / 96) * 10;
+    var reflect = ((appState.revealFirstNotice || "").trim() ? 2 : 0) + ((appState.revealLensResponse || "").trim() ? 1 : 0) + ((appState.revealPersonalConnection || "").trim() ? 2 : 0);
+    return Math.max(0, Math.min(100, Math.round(part + spec + evid + depth + contr + transfer + reflect)));
+  }
+  function explainInsightXP(){
+    var F = lastFeatures || analyzeResponseContent(collectAnswers());
+    return [
+      "Participation and completion (15)",
+      "Visual and concrete specificity (20)",
+      "Evidence and explanation (20)",
+      "Interpretive depth (20)",
+      "Contradiction held, not avoided (10)",
+      "Creative and personal transfer (10)",
+      "Reveal reflection (5)",
+      "Length never scores by itself; repeated filler words reduce credit."
+    ];
+  }
+
+  /* ---------------- Job mastery: disciplines earned from evidence ---------------- */
+  function deriveJobMastery(profileOpt, Fopt){
+    var F = Fopt || lastFeatures || analyzeResponseContent(collectAnswers());
+    var prof = buildInterpretiveProfile(null, F);
+    function dv(k){ return prof.dims[k].value; }
+    function cap(n){ return Math.max(0, Math.min(JOB_CONFIG_SCHEMA.perClassCap, Math.round(n))); }
+    return {
+      observer: cap(dv("visualSpecificity") * 7 + dv("sensoryDensity") * 3),
+      storywright: cap(dv("movement") * 6 + dv("futureOrientation") * 3 + (F.flags.conflictedMotion ? 2 : 0) + dv("hesitation") * 2),
+      interpreter: cap(dv("sensoryDensity") * 4 + dv("ambiguity") * 4 + Math.min(F.interpTotal, 4)),
+      chronicler: cap(dv("pastOrientation") * 6 + dv("socialOrientation") * 4 + Math.min(F.specificity.causal, 3)),
+      dialectician: cap(dv("contradiction") * 7 + Math.min(F.certainty.hedges, 3) + Math.min(F.certainty.absolutes, 2)),
+      curator: 0 /* curator grows only from cross-class breadth */
+    };
+  }
+  function recomputeCurrentJob(p){
+    var bestJob = "observer", bestVal = -1, secondJob = null, secondVal = -1;
+    p.unlockedJobs.forEach(function(j){
+      var v = p.jobMastery[j] || 0;
+      if(v > bestVal){ secondVal = bestVal; secondJob = bestJob; bestVal = v; bestJob = j; }
+      else if(v > secondVal){ secondVal = v; secondJob = j; }
+    });
+    p.currentJob = bestJob;
+    p.hybridWith = (secondJob && secondJob !== bestJob && (bestVal - secondVal) <= JOB_CONFIG_SCHEMA.hybridMargin && secondVal > 0) ? secondJob : "";
+  }
+  function jobDisplay(p){
+    var j = p.jobOverride || p.currentJob;
+    var label = JOB_LABELS[j] || j;
+    if(!p.jobOverride && p.hybridWith) label += " / " + JOB_LABELS[p.hybridWith];
+    return label;
+  }
+
+  /* ---------------- Alignment (three quiet axes; never a diagnosis) ---------------- */
+  function alignmentTitleFor(p){
+    var a = p.alignment;
+    a.confidence = Math.min(1, a.answeredIds.length / 6);
+    if(a.answeredIds.length < 4 || a.classesRepresented.length < 2 || a.confidence < 0.66) return null;
+    for(var i = 0; i < ALIGNMENT_TITLES.length; i++){
+      if(ALIGNMENT_TITLES[i].test(a)) return ALIGNMENT_TITLES[i].t;
+    }
+    return "Balanced Advocate";
+  }
+  function alignmentPanelText(p){
+    var a = p.alignment;
+    var t = alignmentTitleFor(p);
+    var axes = "Structure " + fmtAxis(-a.structureAutonomy) + " Autonomy · Principle " + fmtAxis(-a.principleConsequence) + " Consequence · Individual " + fmtAxis(-a.individualCommunity) + " Community";
+    if(!t) return { title: "Alignment still forming.", body: "Answered dilemmas so far: " + a.answeredIds.length + " across " + a.classesRepresented.length + " class" + (a.classesRepresented.length === 1 ? "" : "es") + ". " + axes };
+    return { title: t, body: "Based on " + a.answeredIds.length + " dilemma choices across " + a.classesRepresented.length + " classes. This reflects your current choices, not a permanent nature — future choices can move every axis. " + axes };
+  }
+  function fmtAxis(v){ return v > 1 ? "◂◂" : v > 0 ? "◂" : v < -1 ? "▸▸" : v < 0 ? "▸" : "·"; }
+
+  /* ---------------- Class completion (strictly idempotent) ---------------- */
+  function updateCompletionRecord(prof, classId){
+    if(!prof.completionRecords[classId]){
+      prof.completionRecords[classId] = { completedAt: nowIso(), bestXP: 0, masteryAwarded: {}, dilemmasApplied: [] };
+      return { isNew: true, rec: prof.completionRecords[classId] };
+    }
+    return { isNew: false, rec: prof.completionRecords[classId] };
+  }
+  function awardClassCompletion(classId, classTitle){
+    classId = classId || CLASS_PACK.id;
+    classTitle = classTitle || CLASS_PACK.title;
+    var prof = loadMetaProfile();
+    if(!lastFeatures) renderFinalReveal();
+    var xp = deriveInsightXP(lastFeatures);
+    var mastery = deriveJobMastery(null, lastFeatures);
+    var recInfo = updateCompletionRecord(prof, classId);
+    var rec = recInfo.rec;
+    var summary = { leveled: false, xpDelta: 0, xpTotal: xp, masteryDelta: {}, newJob: null, updated: !recInfo.isNew, title: classTitle };
+    if(recInfo.isNew){
+      prof.classesCompleted += 1;
+      prof.level = prof.classesCompleted + 1; /* level = classes completed + 1, never re-granted */
+      summary.leveled = true;
+    }
+    if(xp > rec.bestXP){
+      summary.xpDelta = xp - rec.bestXP;
+      prof.totalInsightXP += summary.xpDelta;
+      rec.bestXP = xp;
+    }
+    var j;
+    for(j in mastery){
+      if(!mastery.hasOwnProperty(j)) continue;
+      var already = rec.masteryAwarded[j] || 0;
+      var diff = Math.max(0, mastery[j] - already); /* only the positive difference, never a duplicate */
+      if(diff > 0){
+        prof.jobMastery[j] = (prof.jobMastery[j] || 0) + diff;
+        rec.masteryAwarded[j] = mastery[j];
+        summary.masteryDelta[j] = diff;
+      }
+    }
+    (CLASS_PACK.ethicalDilemmas || []).forEach(function(dl){
+      var choice = (appState["dilemmaChoice_" + dl.id] || "").trim();
+      if(!choice || rec.dilemmasApplied.indexOf(dl.id) !== -1) return;
+      var opt = null;
+      dl.options.forEach(function(o){ if(o.id === choice) opt = o; });
+      if(!opt) return;
+      for(var ax in opt.deltas){
+        if(opt.deltas.hasOwnProperty(ax) && ETHICAL_DILEMMA_SCHEMA.axes.indexOf(ax) !== -1){
+          prof.alignment[ax] = Math.max(-10, Math.min(10, (prof.alignment[ax] || 0) + opt.deltas[ax]));
+        }
+      }
+      rec.dilemmasApplied.push(dl.id);
+      if(prof.alignment.answeredIds.indexOf(classId + ":" + dl.id) === -1) prof.alignment.answeredIds.push(classId + ":" + dl.id);
+      if(prof.alignment.classesRepresented.indexOf(classId) === -1) prof.alignment.classesRepresented.push(classId);
+      prof.alignment.dilemmasAnswered = prof.alignment.answeredIds.length;
+    });
+    JOB_CONFIG_SCHEMA.jobs.forEach(function(job){
+      if(job === "curator") return;
+      if((prof.jobMastery[job] || 0) >= JOB_CONFIG_SCHEMA.unlockAt && prof.unlockedJobs.indexOf(job) === -1){
+        prof.unlockedJobs.push(job);
+        summary.newJob = JOB_LABELS[job];
+      }
+    });
+    /* curator requires breadth: three classes AND three developed disciplines */
+    if(prof.unlockedJobs.indexOf("curator") === -1 && prof.classesCompleted >= 3){
+      var developed = 0;
+      JOB_CONFIG_SCHEMA.jobs.forEach(function(job){ if(job !== "curator" && (prof.jobMastery[job] || 0) >= 12) developed++; });
+      if(developed >= 3){
+        prof.unlockedJobs.push("curator");
+        prof.jobMastery.curator = Math.round((prof.jobMastery.observer + prof.jobMastery.interpreter + prof.jobMastery.chronicler) / 6);
+        summary.newJob = JOB_LABELS.curator;
+      }
+    }
+    recomputeCurrentJob(prof);
+    var recipe = buildArcanaRecipe(classId, classTitle, xp, summary.masteryDelta, prof);
+    saveArcanaRecipeToDeck(prof, recipe);
+    rec.cardSeed = recipe.seed;
+    saveMetaProfile(prof);
+    updateAvatarFromProfile();
+    updateHud();
+    if(summary.leveled || summary.xpDelta > 0 || summary.newJob || objectHasKeys(summary.masteryDelta)){
+      renderRewardSequence(summary, recipe, prof);
+    }
+    return summary;
+  }
+  function objectHasKeys(o){ for(var k in o){ if(o.hasOwnProperty(k)) return true; } return false; }
+  function renderRewardSequence(summary, recipe, prof){
+    var el = document.getElementById("rewardPanel");
+    if(!el) return;
+    var lines = [];
+    lines.push('<p class="reward-head">' + (summary.leveled ? "CLASS COMPLETE" : "CLASS RECORD UPDATED") + '</p>');
+    if(summary.leveled) lines.push('<p class="reward-line">+1 LEVEL — now LV ' + prof.level + '</p>');
+    lines.push('<p class="reward-line">Insight XP: <span id="rewardXpNum">0</span> / 100' + (summary.updated && summary.xpDelta > 0 ? " (best improved +" + summary.xpDelta + ")" : "") + '</p>');
+    var md = [];
+    for(var j in summary.masteryDelta){ if(summary.masteryDelta.hasOwnProperty(j)) md.push(JOB_LABELS[j] + " +" + summary.masteryDelta[j]); }
+    if(md.length) lines.push('<p class="reward-line">Discipline practice: ' + md.join(" · ") + '</p>');
+    if(summary.newJob) lines.push('<p class="reward-line reward-unlock">New discipline available: ' + summary.newJob + '</p>');
+    lines.push('<p class="reward-line">Arcana earned: ' + recipe.title + ' (' + recipe.numeral + ')</p>');
+    lines.push('<button class="btn btn-primary" id="rewardCloseBtn" type="button">Continue</button>');
+    el.innerHTML = lines.join("");
+    el.hidden = false;
+    document.getElementById("rewardCloseBtn").addEventListener("click", function(){ el.hidden = true; });
+    var num = document.getElementById("rewardXpNum");
+    var target = summary.xpTotal;
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ num.textContent = target; return; }
+    var cur = 0;
+    var step = Math.max(1, Math.round(target / 30));
+    var tick = setInterval(function(){
+      cur += step;
+      if(cur >= target){ cur = target; clearInterval(tick); }
+      num.textContent = cur;
+    }, 30);
+  }
+
+  /* ---------------- Humanities Arcana (original ceremonial card system) ---------------- */
+  var ARCANA_THEME = {
+    parchment: "#ddd3bd", parchmentDeep: "#cfc3a8", ink: "#2f2a22", frame: "#8a7440", frameSoft: "#a89263",
+    families: ["threshold","witness","dividedVoice","burden","unopenedRoad","archive","mirrorChamber","sharedWeight","lanternField","interruptedGesture","returningTide","unansweredFigure"]
+  };
+  var ARCANA_FAMILIES = {
+    threshold:          { display: "The Threshold" },
+    witness:            { display: "The Witness" },
+    dividedVoice:       { display: "The Divided Voice" },
+    burden:             { display: "The Burden" },
+    unopenedRoad:       { display: "The Unopened Road" },
+    archive:            { display: "The Archive" },
+    mirrorChamber:      { display: "The Mirror Chamber" },
+    sharedWeight:       { display: "The Shared Weight" },
+    lanternField:       { display: "The Lantern Field" },
+    interruptedGesture: { display: "The Interrupted Gesture" },
+    returningTide:      { display: "The Returning Tide" },
+    unansweredFigure:   { display: "The Unanswered Figure" }
+  };
+  var ARCANA_EPITHETS = { question: "of Held Questions", freedom: "of the Open Road", control: "of Measured Rooms", pressure: "of Measured Rooms", memory: "of Worn Light", future: "of the Not-Yet", fear: "of the Guarded Door", recognition: "of Watching Eyes", imagination: "of Unfinished Worlds", silence: "of the Unspoken", power: "of Carried Weight", beauty: "of Strange Grace" };
+  function deriveArcanaFamily(plan, ctxv){
+    if(plan.env === "threshold") return "threshold";
+    if(plan.env === "witnessChamber") return "witness";
+    if(plan.env === "splitChamber") return "dividedVoice";
+    if(plan.pose === "carryingWeight") return "burden";
+    if(plan.env === "corridor") return "unopenedRoad";
+    if(plan.env === "memoryField") return "archive";
+    if(plan.env === "framedVoid" && plan.innerLayer) return "mirrorChamber";
+    if(plan.env === "stage") return "sharedWeight";
+    if(plan.env === "openHorizon" && (ctxv.lightTheme || plan.halo)) return "lanternField";
+    if(plan.seascape) return "returningTide";
+    if(plan.pose === "inbetween" || plan.pose === "midReaction") return "interruptedGesture";
+    if(plan.env === "openHorizon") return "lanternField";
+    return "unansweredFigure";
+  }
+  function deriveArcanaTitle(family, topMotif){
+    var fam = ARCANA_FAMILIES[family] || ARCANA_FAMILIES.unansweredFigure;
+    var ep = topMotif && ARCANA_EPITHETS[topMotif] ? " " + ARCANA_EPITHETS[topMotif] : "";
+    return fam.display + ep;
+  }
+  function romanNumeral(n){
+    var vals = [[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+    var out = "";
+    for(var i = 0; i < vals.length; i++){ while(n >= vals[i][0]){ out += vals[i][1]; n -= vals[i][0]; } }
+    return out || "I";
+  }
+  function deriveArcanaNumeral(prof, classId){
+    var deck = (prof || loadMetaProfile()).deck;
+    for(var i = 0; i < deck.length; i++){ if(deck[i].classId === classId) return romanNumeral(i + 1); }
+    return romanNumeral(deck.length + 1);
+  }
+  function buildArcanaRecipe(classId, classTitle, xp, masteryDelta, prof){
+    classId = classId || CLASS_PACK.id;
+    var F = lastFeatures;
+    var pp = lastPlan;
+    var ctxv = lastSceneCtx || computeSceneCtx(normalizeAnswers(), F, pp.plan);
+    var readingEl = document.getElementById("tarotReading");
+    var firstSentence = readingEl ? (readingEl.textContent.split(".")[0] || "").slice(0, 160) : "";
+    var family = deriveArcanaFamily(pp.plan, ctxv);
+    var topMotif = F.motifs.list.length ? F.motifs.list[0].motif : "";
+    return {
+      v: 1, classId: classId, classTitle: classTitle || CLASS_PACK.title,
+      date: nowIso().slice(0, 10),
+      lens: appState.chosenLens || "",
+      seed: ((F.seed + revealSeed * 7919) >>> 0),
+      hash: F.seed,
+      family: family,
+      title: deriveArcanaTitle(family, topMotif),
+      numeral: deriveArcanaNumeral(prof, classId),
+      plan: JSON.parse(JSON.stringify(pp.plan)),
+      ctx: JSON.parse(JSON.stringify(ctxv)),
+      motifs: F.motifs.list.slice(0, 3).map(function(m){ return m.motif; }),
+      strongestLine: (appState.bestPoemLine || "").trim().slice(0, 120),
+      curatorSummary: firstSentence,
+      xp: xp || 0,
+      mastery: masteryDelta || {},
+      level: (prof || loadMetaProfile()).level
+    };
+  }
+  function renderArcanaWash(rng, accentHex){
+    var w = [];
+    w.push('<ellipse cx="' + Math.round(120 + rng() * 180) + '" cy="' + Math.round(200 + rng() * 160) + '" rx="150" ry="110" fill="' + accentHex + '" opacity="0.08"/>');
+    w.push('<ellipse cx="' + Math.round(180 + rng() * 140) + '" cy="' + Math.round(520 + rng() * 160) + '" rx="170" ry="120" fill="' + ARCANA_THEME.frameSoft + '" opacity="0.07"/>');
+    return w.join("");
+  }
+  function renderArcanaLinework(){
+    return '<rect x="34" y="90" width="352" height="632" fill="url(#arcHatch)" opacity="0.05" pointer-events="none"/>';
+  }
+  function renderArcanaBorder(family){
+    var b = [];
+    b.push('<rect x="10" y="10" width="400" height="862" fill="none" stroke="' + ARCANA_THEME.frame + '" stroke-width="3"/>');
+    b.push('<rect x="18" y="18" width="384" height="846" fill="none" stroke="' + ARCANA_THEME.frameSoft + '" stroke-width="1.4"/>');
+    b.push('<rect x="30" y="84" width="360" height="644" fill="none" stroke="' + ARCANA_THEME.frame + '" stroke-width="1.6"/>');
+    var corner = function(x, y, sx, sy){
+      return '<path d="M ' + x + ' ' + (y + 14 * sy) + ' L ' + x + ' ' + y + ' L ' + (x + 14 * sx) + ' ' + y + ' M ' + (x + 4 * sx) + ' ' + (y + 8 * sy) + ' l ' + (4 * sx) + ' ' + (-4 * sy) + ' l ' + (4 * sx) + ' ' + (4 * sy) + ' l ' + (-4 * sx) + ' ' + (4 * sy) + ' Z" stroke="' + ARCANA_THEME.frame + '" stroke-width="2" fill="none"/>';
+    };
+    b.push(corner(24, 24, 1, 1));
+    b.push(corner(396, 24, -1, 1));
+    b.push(corner(24, 858, 1, -1));
+    b.push(corner(396, 858, -1, -1));
+    return b.join("");
+  }
+  function renderArcanaTypography(recipe){
+    var t = [];
+    t.push('<text x="210" y="58" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="30" letter-spacing="6" fill="' + ARCANA_THEME.ink + '">' + recipe.numeral + '</text>');
+    var title = recipe.title.toUpperCase();
+    var fs = title.length > 26 ? 17 : 21;
+    t.push('<text x="210" y="778" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="' + fs + '" letter-spacing="3" fill="' + ARCANA_THEME.ink + '">' + title + '</text>');
+    t.push('<path d="M 90 794 H 330" stroke="' + ARCANA_THEME.frameSoft + '" stroke-width="1"/>');
+    t.push('<text x="210" y="828" text-anchor="middle" font-family="Georgia, serif" font-size="12" letter-spacing="2" fill="' + ARCANA_THEME.frameSoft + '">' + (LENS_CONFIG[recipe.lens] ? LENS_CONFIG[recipe.lens].label.toUpperCase() + " LENS" : "HUMANITIES ARCANA") + '</text>');
+    return t.join("");
+  }
+  function renderArcanaFigure(recipe){
+    /* the etched central scene: the deterministic tableau re-rendered from the recipe */
+    return buildFallbackSvg(null, { plan: recipe.plan, ctx: recipe.ctx, seed: recipe.seed });
+  }
+  function renderArcanaEnvironment(recipe){
+    return ""; /* environment is composed inside the figure scene; hook kept for future themes */
+  }
+  function renderArcanaMotifs(recipe){
+    var m = [];
+    (recipe.motifs || []).slice(0, 3).forEach(function(name, i){
+      m.push('<circle cx="' + (186 + i * 24) + '" cy="748" r="3" fill="' + ARCANA_THEME.frame + '" opacity="' + (0.7 - i * 0.18) + '"/>');
+    });
+    return m.join("");
+  }
+  function renderArcanaCardSVG(recipe){
+    var rng = makeRng((recipe.seed ^ 0x51ab) >>> 0);
+    var accentHex = recipe.ctx && recipe.ctx.base ? recipe.ctx.base : "#9b7bff";
+    var s = [];
+    s.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 882" role="img" aria-label="' + recipe.title + ', Humanities Arcana ' + recipe.numeral + '">');
+    s.push('<defs>');
+    s.push('<pattern id="arcHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M 0 0 V 7" stroke="' + ARCANA_THEME.ink + '" stroke-width="0.7"/></pattern>');
+    s.push('<filter id="arcSepia" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="0.62 0.28 0.14 0 0.05  0.24 0.56 0.12 0 0.04  0.14 0.22 0.44 0 0.02  0 0 0 1 0"/></filter>');
+    s.push('</defs>');
+    s.push('<rect width="420" height="882" fill="' + ARCANA_THEME.parchment + '"/>');
+    s.push('<rect width="420" height="882" fill="' + ARCANA_THEME.parchmentDeep + '" opacity="0.25"/>');
+    s.push(renderArcanaWash(rng, accentHex));
+    s.push(renderArcanaBorder(recipe.family));
+    s.push(renderArcanaTypography(recipe));
+    s.push('<svg x="32" y="86" width="356" height="640" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">');
+    s.push('<g filter="url(#arcSepia)" opacity="0.92">' + renderArcanaFigure(recipe) + '</g>');
+    s.push('<rect width="600" height="800" fill="' + ARCANA_THEME.parchment + '" opacity="0.12"/>');
+    s.push('</svg>');
+    s.push(renderArcanaLinework());
+    s.push(renderArcanaMotifs(recipe));
+    s.push('</svg>');
+    return s.join("");
+  }
+  function saveArcanaRecipeToDeck(prof, recipe){
+    var replaced = false;
+    for(var i = 0; i < prof.deck.length; i++){
+      if(prof.deck[i].classId === recipe.classId){
+        recipe.numeral = prof.deck[i].numeral; /* a revised class keeps its numeral */
+        prof.deck[i] = recipe;
+        replaced = true;
+        break;
+      }
+    }
+    if(!replaced) prof.deck.push(recipe);
+    if(prof.deck.length > DECK_CAP) prof.deck = prof.deck.slice(-DECK_CAP);
+  }
+  function renderDeckGallery(){
+    var host = document.getElementById("deckGallery");
+    if(!host) return;
+    var prof = loadMetaProfile();
+    host.innerHTML = "";
+    if(!prof.deck.length){
+      host.innerHTML = '<p class="deck-empty">No Arcana earned yet — the first card arrives when this class completes.</p>';
+      return;
+    }
+    prof.deck.forEach(function(card, idx){
+      var div = document.createElement("button");
+      div.type = "button";
+      div.className = "deck-card";
+      div.setAttribute("aria-label", card.title + ", " + card.classTitle);
+      div.innerHTML = renderArcanaCardSVG(card);
+      div.addEventListener("click", function(){ openCardDetail(idx); });
+      host.appendChild(div);
+    });
+  }
+  function openCardDetail(idx){
+    var prof = loadMetaProfile();
+    var card = prof.deck[idx];
+    if(!card) return;
+    var el = document.getElementById("cardDetail");
+    var md = [];
+    for(var j in card.mastery){ if(card.mastery.hasOwnProperty(j) && card.mastery[j]) md.push(JOB_LABELS[j] + " +" + card.mastery[j]); }
+    el.innerHTML =
+      '<div class="card-detail-art">' + renderArcanaCardSVG(card) + '</div>' +
+      '<div class="card-detail-meta">' +
+      '<h4>' + card.title + ' · ' + card.numeral + '</h4>' +
+      '<p>' + card.classTitle + ' — ' + card.date + ' — ' + (LENS_CONFIG[card.lens] ? LENS_CONFIG[card.lens].label : card.lens) + ' lens — LV ' + card.level + '</p>' +
+      '<p>Insight XP ' + card.xp + (md.length ? ' · ' + md.join(" · ") : '') + '</p>' +
+      (card.strongestLine ? '<p class="card-detail-line">“' + card.strongestLine + '”</p>' : '') +
+      (card.curatorSummary ? '<p>' + card.curatorSummary + '.</p>' : '') +
+      '<button class="btn btn-secondary" id="cardPngBtn" type="button">Download PNG</button> ' +
+      '<button class="btn btn-ghost" id="cardDetailClose" type="button">Back</button>' +
+      '</div>';
+    el.hidden = false;
+    document.getElementById("deckGallery").hidden = true;
+    document.getElementById("cardDetailClose").addEventListener("click", function(){
+      el.hidden = true;
+      document.getElementById("deckGallery").hidden = false;
+    });
+    document.getElementById("cardPngBtn").addEventListener("click", function(){ downloadCardPng(card); });
+  }
+  function downloadCardPng(card){
+    var svgStr = renderArcanaCardSVG(card);
+    var blob = new Blob([svgStr], { type: "image/svg+xml" });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function(){
+      var cv = document.createElement("canvas");
+      cv.width = 840; cv.height = 1764;
+      cv.getContext("2d").drawImage(img, 0, 0, 840, 1764);
+      URL.revokeObjectURL(url);
+      var a = document.createElement("a");
+      a.download = "arcana-" + card.classId + ".png";
+      a.href = cv.toDataURL("image/png");
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); showToast("PNG export failed in this browser."); };
+    img.src = url;
+  }
+
+  /* ---------------- HUD + profile sheet ---------------- */
+  function updateHud(){
+    var prof = loadMetaProfile();
+    var lv = document.getElementById("hudLevel");
+    if(!lv) return;
+    lv.textContent = "LV " + prof.level;
+    document.getElementById("hudJob").textContent = jobDisplay(prof);
+    document.getElementById("hudDeck").textContent = "Cards " + prof.deck.length;
+    var stage = document.getElementById("hudStage");
+    if(stage) stage.textContent = (currentStep + 1) + "/10";
+  }
+  function updateHudXp(F){
+    var fill = document.getElementById("hudXpFill");
+    var wrap = document.getElementById("hudXpWrap");
+    if(!fill) return;
+    var xp = deriveInsightXP(F);
+    fill.style.width = xp + "%";
+    if(wrap) wrap.setAttribute("aria-label", "Insight " + xp + " of 100");
+  }
+  function openProfileSheet(firstRun){
+    var sheet = document.getElementById("profileSheet");
+    var prof = loadMetaProfile();
+    document.getElementById("sheetIntro").hidden = !firstRun;
+    document.getElementById("sheetName").textContent = prof.studentName.toUpperCase();
+    document.getElementById("sheetLevel").textContent = "LV " + prof.level + " · " + jobDisplay(prof);
+    var dev = document.getElementById("sheetDev");
+    dev.textContent = prof.classesCompleted === 0
+      ? "First expedition — no classes completed yet."
+      : "Previous development: " + prof.classesCompleted + " class" + (prof.classesCompleted === 1 ? "" : "es") + " complete · " + prof.totalInsightXP + " total Insight · strongest practice " + jobDisplay(prof) + ".";
+    var jm = document.getElementById("sheetJobs");
+    jm.innerHTML = "";
+    JOB_CONFIG_SCHEMA.jobs.forEach(function(j){
+      var unlocked = prof.unlockedJobs.indexOf(j) !== -1;
+      var row = document.createElement("div");
+      row.className = "sheet-job" + (unlocked ? "" : " locked");
+      row.innerHTML = '<span>' + JOB_LABELS[j] + '</span><span class="sheet-job-bar"><span style="width:' + Math.min(100, (prof.jobMastery[j] || 0) * 2.5) + '%"></span></span><span>' + (unlocked ? (prof.jobMastery[j] || 0) : "—") + '</span>';
+      jm.appendChild(row);
+    });
+    var ap = alignmentPanelText(prof);
+    document.getElementById("sheetAlignTitle").textContent = ap.title;
+    document.getElementById("sheetAlignBody").textContent = ap.body;
+    var raw = document.getElementById("sheetAlignRaw");
+    if(teacherUnlocked){
+      raw.hidden = false;
+      raw.textContent = "Teacher view — raw axes: SA " + prof.alignment.structureAutonomy + " · PC " + prof.alignment.principleConsequence + " · IC " + prof.alignment.individualCommunity;
+    } else raw.hidden = true;
+    document.getElementById("sheetResetBtn").hidden = !teacherUnlocked;
+    document.querySelectorAll("#implementRow .impl-btn").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-impl") === prof.avatar.implement));
+    });
+    updateAvatarFromProfile();
+    renderDeckGallery();
+    document.getElementById("cardDetail").hidden = true;
+    document.getElementById("deckGallery").hidden = false;
+    sheet.hidden = false;
+    document.getElementById("sheetCloseBtn").focus();
+  }
+  function closeProfileSheet(){ document.getElementById("profileSheet").hidden = true; }
+  function initMetaLayer(){
+    var hadProfile = false;
+    try{ hadProfile = !!localStorage.getItem(PROFILE_KEY); }catch(e){}
+    var prof = loadMetaProfile();
+    if(!hadProfile) saveMetaProfile(prof);
+    updateAvatarFromProfile();
+    updateHud();
+    startAvatarIdle();
+    document.addEventListener("visibilitychange", function(){ /* idle loop checks document.hidden */ });
+    if(!hadProfile) openProfileSheet(true);
+  }
+
+  /* ---------------- Ethical dilemmas (config-driven, no correct answer) ---------------- */
+  function renderDilemmas(){
+    (CLASS_PACK.ethicalDilemmas || []).forEach(function(dl){
+      var host = document.querySelector('.dilemma-host[data-dilemma="' + dl.id + '"]');
+      if(!host) host = document.querySelector('.screen[data-step="' + (dl.stage || 6) + '"] .dilemma-host');
+      if(!host) return;
+      var wrap = document.createElement("div");
+      wrap.className = "dilemma-block";
+      var h = document.createElement("h3"); h.textContent = "A Harder Question";
+      var cx = document.createElement("p"); cx.className = "dilemma-context"; cx.textContent = dl.context;
+      var pr = document.createElement("p"); pr.className = "dilemma-prompt"; pr.textContent = dl.prompt;
+      wrap.appendChild(h); wrap.appendChild(cx); wrap.appendChild(pr);
+      var optWrap = document.createElement("div"); optWrap.className = "dilemma-options";
+      dl.options.forEach(function(o){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "dilemma-opt";
+        b.textContent = o.label;
+        b.setAttribute("data-dilemma-opt", dl.id);
+        b.setAttribute("data-opt", o.id);
+        b.setAttribute("aria-pressed", String(appState["dilemmaChoice_" + dl.id] === o.id));
+        b.addEventListener("click", function(){
+          appState["dilemmaChoice_" + dl.id] = o.id;
+          optWrap.querySelectorAll(".dilemma-opt").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          debouncedSave();
+        });
+        optWrap.appendChild(b);
+      });
+      wrap.appendChild(optWrap);
+      var jb = document.createElement("div"); jb.className = "prompt-block";
+      var jl = document.createElement("label"); jl.setAttribute("for", "dilemmaWhy_" + dl.id); jl.textContent = dl.justificationPrompt;
+      var jr = document.createElement("div"); jr.className = "input-row";
+      var ta = document.createElement("textarea"); ta.id = "dilemmaWhy_" + dl.id; ta.rows = 3; ta.placeholder = "There is no scored right answer — defend your reasoning.";
+      jr.appendChild(ta);
+      jb.appendChild(jl); jb.appendChild(jr);
+      wrap.appendChild(jb);
+      var tc = document.createElement("p"); tc.className = "dilemma-teacher"; tc.textContent = "Pause & Discuss — " + dl.teacherPrompt;
+      wrap.appendChild(tc);
+      host.appendChild(wrap);
+    });
+  }
+
   /* ---------------- Engine surface (documented interface + QA/debug) ---------------- */
   var BRYAN_LEARNING_ENGINE = {
     version: "1.0",
@@ -4104,6 +5158,23 @@
       isUnlocked: function(){ return teacherUnlocked; },
       autoLockCheck: teacherAutoLockCheck,
       simulateInactivity: function(ms){ teacherLastActivity = Date.now() - ms; }
+    },
+    meta: {
+      profile: loadMetaProfile,
+      save: saveMetaProfile,
+      award: awardClassCompletion,
+      xp: deriveInsightXP,
+      explainXP: explainInsightXP,
+      mastery: deriveJobMastery,
+      alignment: alignmentPanelText,
+      buildCard: buildArcanaRecipe,
+      renderCard: renderArcanaCardSVG,
+      avatarRecipe: buildPixelAvatarRecipe,
+      renderAvatarFrame: renderAvatarFrame,
+      importProfile: importMetaProfile,
+      exportProfile: exportMetaProfile,
+      reset: resetMetaProfile,
+      schemas: { profile: META_PROFILE_SCHEMA, avatar: PIXEL_AVATAR_SCHEMA, jobs: JOB_CONFIG_SCHEMA, dilemma: ETHICAL_DILEMMA_SCHEMA, arcana: ARCANA_THEME_SCHEMA }
     }
   };
   window.BRYAN_LEARNING_ENGINE = BRYAN_LEARNING_ENGINE;
@@ -4148,9 +5219,40 @@
     }
   }
 
+  function wireMetaLayer(){
+    document.getElementById("hudProfileBtn").addEventListener("click", function(){ openProfileSheet(false); });
+    document.getElementById("sheetCloseBtn").addEventListener("click", closeProfileSheet);
+    document.getElementById("sheetBeginBtn").addEventListener("click", closeProfileSheet);
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape" && !document.getElementById("profileSheet").hidden) closeProfileSheet();
+    });
+    document.querySelectorAll("#implementRow .impl-btn").forEach(function(b){
+      b.addEventListener("click", function(){
+        var prof = loadMetaProfile();
+        prof.avatar.implement = b.getAttribute("data-impl"); /* cosmetic only — never touches interpretation */
+        saveMetaProfile(prof);
+        document.querySelectorAll("#implementRow .impl-btn").forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        updateAvatarFromProfile();
+      });
+    });
+    document.getElementById("profileExportBtn").addEventListener("click", exportMetaProfile);
+    var pInput = document.getElementById("profileImportInput");
+    document.getElementById("profileImportBtn").addEventListener("click", function(){ pInput.value = ""; pInput.click(); });
+    pInput.addEventListener("change", function(){
+      var f = pInput.files && pInput.files[0];
+      if(!f) return;
+      var reader = new FileReader();
+      reader.onload = function(){ if(importMetaProfile(reader.result)) openProfileSheet(false); };
+      reader.readAsText(f);
+    });
+    document.getElementById("sheetResetBtn").addEventListener("click", resetMetaProfile);
+  }
+
   /* ---------------- Init ---------------- */
   function init(){
     renderSynthesisStage();
+    renderDilemmas();
     var configIssues = validateClassConfig();
     if(configIssues.length) console.warn("CLASS_PACK validation:", configIssues);
     setupSpeech();
@@ -4216,6 +5318,9 @@
     var restored = loadProgress();
     if(!restored) goToStep(0);
     updateCardPreview();
+    refreshDilemmaChoices();
+    wireMetaLayer();
+    initMetaLayer();
     maybeLoadSharedSession();
   }
 
